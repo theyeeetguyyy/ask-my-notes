@@ -5,7 +5,9 @@ import sys
 
 from rag.chunker import chunk_documents
 from rag.index import Index
+from rag.llm import LLMError, complete, have_api_key
 from rag.loader import load_documents
+from rag.prompt import SYSTEM, build_user_prompt
 
 
 def build_index(folder):
@@ -21,10 +23,34 @@ def cmd_search(args):
     if not results:
         print("no matches")
         return
+    print_passages(results)
+
+
+def print_passages(results):
     for score, chunk in results:
         print(f"[{score:.3f}] {chunk['source']} (chunk {chunk['id']})")
         print(chunk["text"])
         print()
+
+
+def cmd_ask(args):
+    index = build_index(args.notes)
+    results = index.search(args.question, k=args.k)
+    if not results:
+        print("no matching notes found")
+        return
+    if not have_api_key():
+        print("(ANTHROPIC_API_KEY not set, showing top passages only)\n")
+        print_passages(results)
+        return
+    try:
+        answer = complete(SYSTEM, build_user_prompt(args.question, results))
+    except LLMError as e:
+        sys.exit(f"error: {e}")
+    print(answer)
+    print("\nSources:")
+    for n, (_, chunk) in enumerate(results, start=1):
+        print(f"  [{n}] {chunk['source']}")
 
 
 def main():
@@ -36,6 +62,11 @@ def main():
     p.add_argument("query")
     p.add_argument("-k", type=int, default=4)
     p.set_defaults(func=cmd_search)
+
+    a = sub.add_parser("ask", help="answer a question using the notes")
+    a.add_argument("question")
+    a.add_argument("-k", type=int, default=4)
+    a.set_defaults(func=cmd_ask)
 
     args = parser.parse_args()
     args.func(args)
