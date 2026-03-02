@@ -33,3 +33,21 @@ class Index:
         if norm:
             vec = {t: v / norm for t, v in vec.items()}
         return vec
+
+    def search(self, query, k=4):
+        """Return up to k (score, chunk) pairs, best first."""
+        qvec = self._vectorize(tokenize(query))
+        scored = []
+        for vec, chunk in zip(self.vectors, self.chunks):
+            score = cosine(qvec, vec)
+            if score > 0:
+                scored.append((score, chunk))
+        scored.sort(key=lambda s: s[0], reverse=True)
+        return scored[:k]
+
+
+def cosine(a, b):
+    """Dot product of two sparse vectors (already normalised)."""
+    if len(a) > len(b):
+        a, b = b, a
+    return sum(v * b.get(t, 0.0) for t, v in a.items())

@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""ask-my-notes command line entry point."""
+import argparse
+import sys
+
+from rag.chunker import chunk_documents
+from rag.index import Index
+from rag.loader import load_documents
+
+
+def build_index(folder):
+    docs = load_documents(folder)
+    if not docs:
+        sys.exit(f"no .md or .txt notes found in {folder!r}")
+    return Index(chunk_documents(docs))
+
+
+def cmd_search(args):
+    index = build_index(args.notes)
+    results = index.search(args.query, k=args.k)
+    if not results:
+        print("no matches")
+        return
+    for score, chunk in results:
+        print(f"[{score:.3f}] {chunk['source']} (chunk {chunk['id']})")
+        print(chunk["text"])
+        print()
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Ask questions about your notes.")
+    parser.add_argument("--notes", default="notes", help="folder with .md/.txt files")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p = sub.add_parser("search", help="show the best matching passages")
+    p.add_argument("query")
+    p.add_argument("-k", type=int, default=4)
+    p.set_defaults(func=cmd_search)
+
+    args = parser.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()
