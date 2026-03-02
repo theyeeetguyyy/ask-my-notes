@@ -6,11 +6,19 @@ from .text import tokenize
 
 
 class Index:
-    def __init__(self, chunks):
+    def __init__(self, chunks, idf=None, vectors=None):
         self.chunks = chunks
-        self.idf = {}
-        self.vectors = []
-        self._build()
+        self.idf = idf or {}
+        self.vectors = vectors or []
+        if not self.vectors:
+            self._build()
+
+    def to_dict(self):
+        return {"chunks": self.chunks, "idf": self.idf, "vectors": self.vectors}
+
+    @classmethod
+    def from_dict(cls, data):
+        return cls(data["chunks"], data["idf"], data["vectors"])
 
     def _build(self):
         token_lists = [tokenize(c["text"]) for c in self.chunks]

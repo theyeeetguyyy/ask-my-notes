@@ -3,6 +3,7 @@
 import argparse
 import sys
 
+from rag.cache import load_cached, save_cache
 from rag.chunker import chunk_documents
 from rag.index import Index
 from rag.llm import LLMError, complete, have_api_key
@@ -11,10 +12,15 @@ from rag.prompt import SYSTEM, build_user_prompt
 
 
 def build_index(folder):
+    cached = load_cached(folder)
+    if cached:
+        return cached
     docs = load_documents(folder)
     if not docs:
         sys.exit(f"no .md or .txt notes found in {folder!r}")
-    return Index(chunk_documents(docs))
+    index = Index(chunk_documents(docs))
+    save_cache(folder, index)
+    return index
 
 
 def cmd_search(args):
