@@ -59,6 +59,31 @@ def cmd_ask(args):
         print(f"  [{n}] {chunk['source']}")
 
 
+def cmd_chat(args):
+    index = build_index(args.notes)
+    print("Ask about your notes. Empty line or 'exit' to quit.")
+    while True:
+        try:
+            question = input("> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
+        if not question or question.lower() in ("exit", "quit"):
+            break
+        results = index.search(question, k=args.k)
+        if not results:
+            print("no matching notes found\n")
+            continue
+        if not have_api_key():
+            print_passages(results)
+            continue
+        try:
+            print(complete(SYSTEM, build_user_prompt(question, results)))
+        except LLMError as e:
+            print(f"error: {e}")
+        print()
+
+
 def main():
     parser = argparse.ArgumentParser(description="Ask questions about your notes.")
     parser.add_argument("--notes", default="notes", help="folder with .md/.txt files")
@@ -73,6 +98,10 @@ def main():
     a.add_argument("question")
     a.add_argument("-k", type=int, default=4)
     a.set_defaults(func=cmd_ask)
+
+    c = sub.add_parser("chat", help="interactive question loop")
+    c.add_argument("-k", type=int, default=4)
+    c.set_defaults(func=cmd_chat)
 
     args = parser.parse_args()
     args.func(args)
