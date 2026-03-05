@@ -26,6 +26,9 @@ class IndexTests(unittest.TestCase):
     def test_unknown_terms_give_no_results(self):
         self.assertEqual(make_index().search("zebra"), [])
 
+    def test_blank_query_gives_no_results(self):
+        self.assertEqual(make_index().search("   "), [])
+
     def test_k_limits_results(self):
         results = make_index().search("pasta sleep commit", k=2)
         self.assertEqual(len(results), 2)

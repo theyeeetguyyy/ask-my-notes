@@ -5,6 +5,9 @@ from collections import Counter
 from .text import tokenize
 
 
+MIN_SCORE = 0.05  # ignore chunks that only share a stray word with the query
+
+
 class Index:
     def __init__(self, chunks, idf=None, vectors=None):
         self.chunks = chunks
@@ -42,13 +45,15 @@ class Index:
             vec = {t: v / norm for t, v in vec.items()}
         return vec
 
-    def search(self, query, k=4):
+    def search(self, query, k=4, min_score=MIN_SCORE):
         """Return up to k (score, chunk) pairs, best first."""
+        if not query.strip():
+            return []
         qvec = self._vectorize(tokenize(query))
         scored = []
         for vec, chunk in zip(self.vectors, self.chunks):
             score = cosine(qvec, vec)
-            if score > 0:
+            if score >= min_score:
                 scored.append((score, chunk))
         scored.sort(key=lambda s: s[0], reverse=True)
         return scored[:k]
