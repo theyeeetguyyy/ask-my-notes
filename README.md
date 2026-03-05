@@ -1,5 +1,63 @@
 # ask-my-notes
 
-Ask questions about your markdown/text notes from the command line.
+Ask questions about a folder of `.md` / `.txt` notes from the command line.
 
-(work in progress)
+Retrieval-augmented generation (RAG) means finding the passages most relevant
+to a question first, then handing only those to a language model to answer from.
+That keeps answers grounded in your own notes instead of the model's memory.
+
+Pure Python 3 standard library. No pip installs.
+
+## How it works
+
+1. **Load**: every `.md` and `.txt` file under the notes folder is read.
+2. **Chunk**: each note is split into ~120 word chunks with ~30 words of overlap,
+   preferring paragraph boundaries.
+3. **Index**: a hand-written TF-IDF index (smoothed idf, L2-normalised sparse
+   vectors) is built. It is cached in `.index_cache.json` and rebuilt when any
+   note's modification time changes.
+4. **Retrieve**: the query is vectorised the same way and chunks are ranked by
+   cosine similarity.
+5. **Generate**: the top chunks are numbered `[1]..[k]` and sent to the Claude
+   Messages API, which is told to answer only from them and cite `[n]`.
+
+Without `ANTHROPIC_API_KEY` it falls back to printing the top passages with
+their source files.
+
+## Usage
+
+```
+python ask.py search "how do I undo a commit"      # retrieval only, no API key needed
+python ask.py ask "which status code means rate limited?"
+python ask.py chat                                  # interactive, empty line to quit
+python ask.py --notes ~/my-notes ask "what did I write about sleep?"
+python ask.py ask "pasta tips" -k 6                 # use 6 passages
+```
+
+Run the tests:
+
+```
+python -m unittest discover -s tests
+```
+
+## Environment variables
+
+| Variable | Meaning | Default |
+| --- | --- | --- |
+| `ANTHROPIC_API_KEY` | API key; if unset, retrieval-only mode | unset |
+| `ASK_MODEL` | model name sent to the API | `claude-sonnet-5-5` |
+
+## Layout
+
+```
+ask.py            CLI (search / ask / chat)
+rag/loader.py     read notes from disk
+rag/chunker.py    split text into overlapping chunks
+rag/text.py       tokenizer and stopwords
+rag/index.py      TF-IDF index and cosine search
+rag/cache.py      on-disk index cache
+rag/prompt.py     system prompt and context formatting
+rag/llm.py        Claude API client (urllib)
+notes/            sample notes
+tests/            unittest suite
+```
