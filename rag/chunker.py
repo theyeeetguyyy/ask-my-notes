@@ -1,7 +1,16 @@
 """Split documents into overlapping word chunks."""
+from dataclasses import dataclass
+from typing import List
 
 
-def chunk_text(text, size=120, overlap=30):
+@dataclass
+class Chunk:
+    source: str
+    id: int
+    text: str
+
+
+def chunk_text(text: str, size: int = 120, overlap: int = 30) -> List[str]:
     """Split text into chunks of roughly `size` words.
 
     Paragraphs are kept together when they fit; a paragraph longer than
@@ -38,14 +47,14 @@ def chunk_text(text, size=120, overlap=30):
     return chunks
 
 
-def _join(words):
+def _join(words: List[str]) -> str:
     return " ".join(words)
 
 
-def chunk_documents(docs, size=120, overlap=30):
-    """Turn documents into chunk dicts: {"source", "id", "text"}."""
+def chunk_documents(docs, size: int = 120, overlap: int = 30) -> List[Chunk]:
+    """Turn Documents into Chunks."""
     out = []
     for doc in docs:
-        for i, piece in enumerate(chunk_text(doc["text"], size, overlap)):
-            out.append({"source": doc["path"], "id": i, "text": piece})
+        for i, piece in enumerate(chunk_text(doc.text, size, overlap)):
+            out.append(Chunk(doc.path, i, piece))
     return out
