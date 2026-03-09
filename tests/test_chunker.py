@@ -1,6 +1,7 @@
 import unittest
 
 from rag.chunker import chunk_documents, chunk_text
+from rag.loader import Document
 
 
 class ChunkerTests(unittest.TestCase):
@@ -23,10 +24,10 @@ class ChunkerTests(unittest.TestCase):
             chunk_text("a b c", size=10, overlap=10)
 
     def test_chunk_documents_keeps_source(self):
-        docs = [{"path": "a.md", "text": "one two three"}]
+        docs = [Document("a.md", "one two three")]
         chunks = chunk_documents(docs)
-        self.assertEqual(chunks[0]["source"], "a.md")
-        self.assertEqual(chunks[0]["id"], 0)
+        self.assertEqual(chunks[0].source, "a.md")
+        self.assertEqual(chunks[0].id, 0)
 
 
 if __name__ == "__main__":

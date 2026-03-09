@@ -1,4 +1,7 @@
 """Build the system prompt and the context block sent to the model."""
+from typing import List, Tuple
+
+from .chunker import Chunk
 
 SYSTEM = (
     "You answer questions about the user's personal notes. "
@@ -9,10 +12,10 @@ SYSTEM = (
 )
 
 
-def build_user_prompt(question, results):
+def build_user_prompt(question: str, results: List[Tuple[float, Chunk]]) -> str:
     """results is a list of (score, chunk) from Index.search."""
     parts = []
     for n, (_, chunk) in enumerate(results, start=1):
-        parts.append(f"[{n}] (source: {chunk['source']})\n{chunk['text']}")
+        parts.append(f"[{n}] (source: {chunk.source})\n{chunk.text}")
     context = "\n\n".join(parts)
     return f"Context:\n\n{context}\n\nQuestion: {question}"

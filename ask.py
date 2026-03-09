@@ -34,7 +34,7 @@ def cmd_search(args):
 
 def print_passages(results):
     for score, chunk in results:
-        print(f"[{score:.3f}] {chunk['source']} (chunk {chunk['id']})")
+        print(f"[{score:.3f}] {chunk.source} (chunk {chunk.id})")
         print(chunk["text"])
         print()
 
@@ -56,7 +56,7 @@ def cmd_ask(args):
     print(answer)
     print("\nSources:")
     for n, (_, chunk) in enumerate(results, start=1):
-        print(f"  [{n}] {chunk['source']}")
+        print(f"  [{n}] {chunk.source}")
 
 
 def cmd_chat(args):
