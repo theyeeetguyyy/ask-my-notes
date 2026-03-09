@@ -11,7 +11,7 @@ from rag.loader import load_documents
 from rag.prompt import SYSTEM, build_user_prompt
 
 
-def build_index(folder):
+def build_index(folder: str) -> Index:
     cached = load_cached(folder)
     if cached:
         return cached
@@ -84,7 +84,7 @@ def cmd_chat(args):
         print()
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description="Ask questions about your notes.")
     parser.add_argument("--notes", default="notes", help="folder with .md/.txt files")
     sub = parser.add_subparsers(dest="cmd", required=True)

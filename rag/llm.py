@@ -12,11 +12,12 @@ class LLMError(Exception):
     pass
 
 
-def have_api_key():
+def have_api_key() -> bool:
     return bool(os.environ.get("ANTHROPIC_API_KEY"))
 
 
-def complete(system, user, max_tokens=1024, timeout=60):
+def complete(system: str, user: str, max_tokens: int = 1024,
+             timeout: int = 60) -> str:
     """Send one user message and return the reply text."""
     key = os.environ.get("ANTHROPIC_API_KEY")
     if not key:
