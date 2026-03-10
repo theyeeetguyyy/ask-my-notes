@@ -34,8 +34,9 @@ def cmd_search(args):
 
 def print_passages(results):
     for score, chunk in results:
-        print(f"[{score:.3f}] {chunk.source} (chunk {chunk.id})")
-        print(chunk["text"])
+        where = chunk.source + (f" > {chunk.heading}" if chunk.heading else "")
+        print(f"[{score:.3f}] {where} (chunk {chunk.id})")
+        print(chunk.text)
         print()
 
 
