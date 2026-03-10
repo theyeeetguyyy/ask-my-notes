@@ -2,12 +2,15 @@
 from dataclasses import dataclass
 from typing import List
 
+from .sections import split_sections
+
 
 @dataclass
 class Chunk:
     source: str
     id: int
     text: str
+    heading: str = ""
 
 
 def chunk_text(text: str, size: int = 120, overlap: int = 30) -> List[str]:
@@ -55,6 +58,13 @@ def chunk_documents(docs, size: int = 120, overlap: int = 30) -> List[Chunk]:
     """Turn Documents into Chunks."""
     out = []
     for doc in docs:
-        for i, piece in enumerate(chunk_text(doc.text, size, overlap)):
-            out.append(Chunk(doc.path, i, piece))
+        if doc.path.lower().endswith(".md"):
+            sections = split_sections(doc.text)
+        else:
+            sections = [("", doc.text)]
+        i = 0
+        for heading, body in sections:
+            for piece in chunk_text(body, size, overlap):
+                out.append(Chunk(doc.path, i, piece, heading))
+                i += 1
     return out
