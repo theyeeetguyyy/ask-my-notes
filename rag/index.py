@@ -31,7 +31,7 @@ class Index:
         return cls(chunks, data["idf"], data["vectors"])
 
     def _build(self) -> None:
-        token_lists = [tokenize(c.text) for c in self.chunks]
+        token_lists = [tokenize(c.heading + " " + c.text) for c in self.chunks]
         n = len(token_lists)
         df = Counter()
         for tokens in token_lists:
