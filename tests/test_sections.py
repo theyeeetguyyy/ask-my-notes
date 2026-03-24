@@ -20,12 +20,7 @@ class SectionTests(unittest.TestCase):
         self.assertEqual([p for p, _ in sections], ["A > B"])
 
     def test_hash_inside_code_fence_is_not_a_heading(self):
-        text = "# Shell
-```
-# a comment
-ls
-```
-"
+        text = "# Shell\n```\n# a comment\nls\n```\n"
         self.assertEqual(len(split_sections(text)), 1)
 
     def test_chunks_carry_heading(self):
