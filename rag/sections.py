@@ -14,8 +14,11 @@ def split_sections(text: str) -> List[Tuple[str, str]]:
     sections = []
     stack = []  # list of (level, title)
     body = []
+    in_fence = False
     for line in text.splitlines():
-        m = _HEADING.match(line)
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+        m = None if in_fence else _HEADING.match(line)
         if m:
             sections.append((" > ".join(t for _, t in stack), "\n".join(body)))
             body = []

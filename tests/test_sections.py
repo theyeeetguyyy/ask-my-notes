@@ -19,6 +19,15 @@ class SectionTests(unittest.TestCase):
         sections = split_sections("# A\n## B\ntext")
         self.assertEqual([p for p, _ in sections], ["A > B"])
 
+    def test_hash_inside_code_fence_is_not_a_heading(self):
+        text = "# Shell
+```
+# a comment
+ls
+```
+"
+        self.assertEqual(len(split_sections(text)), 1)
+
     def test_chunks_carry_heading(self):
         docs = [Document("n.md", "# Top\n## Sub\nsome words here")]
         chunks = chunk_documents(docs)
