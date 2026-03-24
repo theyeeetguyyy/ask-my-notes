@@ -16,7 +16,7 @@ class SectionTests(unittest.TestCase):
         self.assertEqual(sections[0][0], "")
 
     def test_empty_sections_dropped(self):
-        sections = split_sections("# A\n# B\ntext")
+        sections = split_sections("# A\n## B\ntext")
         self.assertEqual([p for p, _ in sections], ["A > B"])
 
     def test_chunks_carry_heading(self):
