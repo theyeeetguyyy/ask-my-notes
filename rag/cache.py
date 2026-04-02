@@ -3,7 +3,7 @@ import json
 import os
 from typing import Dict, Optional
 
-from .index import Index
+from .retrievers import DEFAULT_RETRIEVER, retriever_from_dict
 from .loader import EXTENSIONS
 
 CACHE_FILE = ".index_cache.json"
@@ -20,7 +20,8 @@ def fingerprint(folder: str) -> Dict[str, float]:
     return stamps
 
 
-def load_cached(folder: str, cache_path: str = CACHE_FILE) -> Optional[Index]:
+def load_cached(folder: str, retriever: str = DEFAULT_RETRIEVER,
+                cache_path: str = CACHE_FILE):
     """Return a cached Index if it still matches the notes, else None."""
     try:
         with open(cache_path, "r", encoding="utf-8") as f:
@@ -29,11 +30,21 @@ def load_cached(folder: str, cache_path: str = CACHE_FILE) -> Optional[Index]:
         return None
     if data.get("files") != fingerprint(folder):
         return None
-    return Index.from_dict(data["index"])
+    if data.get("retriever", DEFAULT_RETRIEVER) != retriever:
+        return None
+    try:
+        return retriever_from_dict(retriever, data["index"])
+    except (KeyError, TypeError):
+        return None
 
 
-def save_cache(folder: str, index: Index, cache_path: str = CACHE_FILE) -> None:
-    data = {"files": fingerprint(folder), "index": index.to_dict()}
+def save_cache(folder: str, index, retriever: str = DEFAULT_RETRIEVER,
+               cache_path: str = CACHE_FILE) -> None:
+    data = {
+        "files": fingerprint(folder),
+        "retriever": retriever,
+        "index": index.to_dict(),
+    }
     try:
         with open(cache_path, "w", encoding="utf-8") as f:
             json.dump(data, f)

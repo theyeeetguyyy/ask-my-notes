@@ -5,26 +5,26 @@ import sys
 
 from rag.cache import load_cached, save_cache
 from rag.chunker import chunk_documents
-from rag.index import Index
+from rag.retrievers import DEFAULT_RETRIEVER, RETRIEVERS, build_retriever
 from rag.llm import LLMError, complete, have_api_key
 from rag.loader import load_documents
 from rag.prompt import SYSTEM, build_user_prompt
 
 
-def build_index(folder: str) -> Index:
-    cached = load_cached(folder)
+def build_index(folder: str, retriever: str = DEFAULT_RETRIEVER):
+    cached = load_cached(folder, retriever)
     if cached:
         return cached
     docs = load_documents(folder)
     if not docs:
         sys.exit(f"no .md or .txt notes found in {folder!r}")
-    index = Index(chunk_documents(docs))
-    save_cache(folder, index)
+    index = build_retriever(retriever, chunk_documents(docs))
+    save_cache(folder, index, retriever)
     return index
 
 
 def cmd_search(args):
-    index = build_index(args.notes)
+    index = build_index(args.notes, args.retriever)
     results = index.search(args.query, k=args.k)
     if not results:
         print("no matches")
@@ -41,7 +41,7 @@ def print_passages(results):
 
 
 def cmd_ask(args):
-    index = build_index(args.notes)
+    index = build_index(args.notes, args.retriever)
     results = index.search(args.question, k=args.k)
     if not results:
         print("no matching notes found")
@@ -61,7 +61,7 @@ def cmd_ask(args):
 
 
 def cmd_chat(args):
-    index = build_index(args.notes)
+    index = build_index(args.notes, args.retriever)
     print("Ask about your notes. Empty line or 'exit' to quit.")
     while True:
         try:
@@ -88,6 +88,8 @@ def cmd_chat(args):
 def main() -> None:
     parser = argparse.ArgumentParser(description="Ask questions about your notes.")
     parser.add_argument("--notes", default="notes", help="folder with .md/.txt files")
+    parser.add_argument("--retriever", choices=sorted(RETRIEVERS),
+                        default=DEFAULT_RETRIEVER, help="ranking method")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("search", help="show the best matching passages")
