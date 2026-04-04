@@ -7,6 +7,7 @@ from .retrievers import DEFAULT_RETRIEVER, retriever_from_dict
 from .loader import EXTENSIONS
 
 CACHE_FILE = ".index_cache.json"
+CACHE_VERSION = 2  # bump when tokenizing/chunking changes
 
 
 def fingerprint(folder: str) -> Dict[str, float]:
@@ -28,6 +29,8 @@ def load_cached(folder: str, retriever: str = DEFAULT_RETRIEVER,
             data = json.load(f)
     except (OSError, ValueError):
         return None
+    if data.get("version") != CACHE_VERSION:
+        return None
     if data.get("files") != fingerprint(folder):
         return None
     if data.get("retriever", DEFAULT_RETRIEVER) != retriever:
@@ -41,6 +44,7 @@ def load_cached(folder: str, retriever: str = DEFAULT_RETRIEVER,
 def save_cache(folder: str, index, retriever: str = DEFAULT_RETRIEVER,
                cache_path: str = CACHE_FILE) -> None:
     data = {
+        "version": CACHE_VERSION,
         "files": fingerprint(folder),
         "retriever": retriever,
         "index": index.to_dict(),
