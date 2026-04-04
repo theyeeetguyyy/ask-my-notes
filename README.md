@@ -11,13 +11,14 @@ Pure Python 3 standard library. No pip installs.
 ## How it works
 
 1. **Load**: every `.md` and `.txt` file under the notes folder is read.
-2. **Chunk**: each note is split into ~120 word chunks with ~30 words of overlap,
-   preferring paragraph boundaries.
+2. **Chunk**: markdown notes are split by heading first, then each section into
+   ~120 word chunks with ~30 words of overlap, preferring paragraph boundaries.
+   Every chunk remembers its heading path (`Git basics > Undoing things`).
 3. **Index**: a hand-written TF-IDF index (smoothed idf, L2-normalised sparse
    vectors) is built. It is cached in `.index_cache.json` and rebuilt when any
    note's modification time changes.
 4. **Retrieve**: the query is vectorised the same way and chunks are ranked by
-   cosine similarity.
+   cosine similarity (tfidf) or Okapi BM25 (`--retriever bm25`).
 5. **Generate**: the top chunks are numbered `[1]..[k]` and sent to the Claude
    Messages API, which is told to answer only from them and cite `[n]`.
 
@@ -30,6 +31,7 @@ their source files.
 python ask.py search "how do I undo a commit"      # retrieval only, no API key needed
 python ask.py ask "which status code means rate limited?"
 python ask.py chat                                  # interactive, empty line to quit
+python ask.py --retriever bm25 search "429"          # tfidf (default) or bm25
 python ask.py --notes ~/my-notes ask "what did I write about sleep?"
 python ask.py ask "pasta tips" -k 6                 # use 6 passages
 ```
@@ -55,6 +57,9 @@ rag/loader.py     read notes from disk
 rag/chunker.py    split text into overlapping chunks
 rag/text.py       tokenizer and stopwords
 rag/index.py      TF-IDF index and cosine search
+rag/bm25.py       BM25 index
+rag/retrievers.py pick a retriever by name
+rag/sections.py   split markdown by heading
 rag/cache.py      on-disk index cache
 rag/prompt.py     system prompt and context formatting
 rag/llm.py        Claude API client (urllib)
