@@ -3,9 +3,10 @@ from typing import List
 
 from .bm25 import BM25Index
 from .chunker import Chunk
+from .hybrid import HybridIndex
 from .index import Index
 
-RETRIEVERS = {"tfidf": Index, "bm25": BM25Index}
+RETRIEVERS = {"tfidf": Index, "bm25": BM25Index, "hybrid": HybridIndex}
 DEFAULT_RETRIEVER = "tfidf"
 
 
