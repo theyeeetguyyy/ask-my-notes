@@ -2,7 +2,7 @@ import unittest
 
 from rag.chunker import Chunk
 from rag.index import Index
-from rag.text import tokenize
+from rag.text import set_stopwords, stopword_signature, tokenize
 
 
 def make_index():
@@ -17,6 +17,24 @@ def make_index():
 class TokenizeTests(unittest.TestCase):
     def test_lowercases_and_drops_stopwords(self):
         self.assertEqual(tokenize("The Quick fox"), ["quick", "fox"])
+
+
+class StopwordTests(unittest.TestCase):
+    def tearDown(self):
+        set_stopwords()  # back to defaults
+
+    def test_extra_stopwords(self):
+        set_stopwords(["quick"])
+        self.assertEqual(tokenize("The Quick fox"), ["fox"])
+
+    def test_signature_changes_with_list(self):
+        before = stopword_signature()
+        set_stopwords(["zzz"])
+        self.assertNotEqual(before, stopword_signature())
+
+    def test_stemming_is_applied(self):
+        self.assertEqual(tokenize("committing notes"), ["commit", "note"])
+        self.assertEqual(tokenize("committing", use_stem=False), ["committing"])
 
 
 class IndexTests(unittest.TestCase):
