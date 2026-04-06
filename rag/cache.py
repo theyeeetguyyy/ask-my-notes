@@ -3,6 +3,7 @@ import json
 import os
 from typing import Dict, Optional
 
+from .text import stopword_signature
 from .retrievers import DEFAULT_RETRIEVER, retriever_from_dict
 from .loader import EXTENSIONS
 
@@ -31,6 +32,8 @@ def load_cached(folder: str, retriever: str = DEFAULT_RETRIEVER,
         return None
     if data.get("version") != CACHE_VERSION:
         return None
+    if data.get("stopwords") != stopword_signature():
+        return None
     if data.get("files") != fingerprint(folder):
         return None
     if data.get("retriever", DEFAULT_RETRIEVER) != retriever:
@@ -45,6 +48,7 @@ def save_cache(folder: str, index, retriever: str = DEFAULT_RETRIEVER,
                cache_path: str = CACHE_FILE) -> None:
     data = {
         "version": CACHE_VERSION,
+        "stopwords": stopword_signature(),
         "files": fingerprint(folder),
         "retriever": retriever,
         "index": index.to_dict(),

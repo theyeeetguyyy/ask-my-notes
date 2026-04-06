@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """ask-my-notes command line entry point."""
 import argparse
+import os
 import sys
 
 from rag.cache import load_cached, save_cache
@@ -9,6 +10,7 @@ from rag.retrievers import DEFAULT_RETRIEVER, RETRIEVERS, build_retriever
 from rag.llm import LLMError, complete, have_api_key
 from rag.loader import load_documents
 from rag.prompt import SYSTEM, build_user_prompt
+from rag.text import read_stopword_file, set_stopwords
 
 
 def build_index(folder: str, retriever: str = DEFAULT_RETRIEVER):
@@ -90,6 +92,9 @@ def main() -> None:
     parser.add_argument("--notes", default="notes", help="folder with .md/.txt files")
     parser.add_argument("--retriever", choices=sorted(RETRIEVERS),
                         default=DEFAULT_RETRIEVER, help="ranking method")
+    parser.add_argument("--stopwords", metavar="FILE",
+                        default=os.environ.get("ASK_STOPWORDS"),
+                        help="extra stopwords, one per line")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("search", help="show the best matching passages")
@@ -107,6 +112,11 @@ def main() -> None:
     c.set_defaults(func=cmd_chat)
 
     args = parser.parse_args()
+    if args.stopwords:
+        try:
+            set_stopwords(read_stopword_file(args.stopwords))
+        except OSError as e:
+            sys.exit(f"cannot read stopwords file: {e}")
     args.func(args)
 
 
