@@ -3,7 +3,10 @@ import os
 from dataclasses import dataclass
 from typing import List
 
-EXTENSIONS = (".md", ".txt")
+from .htmltext import html_to_text
+
+EXTENSIONS = (".md", ".txt", ".html", ".htm")
+HTML_EXTENSIONS = (".html", ".htm")
 
 
 @dataclass
@@ -23,6 +26,8 @@ def load_documents(folder: str) -> List[Document]:
             path = os.path.join(root, name)
             with open(path, "r", encoding="utf-8", errors="ignore") as f:
                 text = f.read()
+            if name.lower().endswith(HTML_EXTENSIONS):
+                text = html_to_text(text)
             if text.strip():
                 docs.append(Document(os.path.relpath(path, folder), text))
     return docs

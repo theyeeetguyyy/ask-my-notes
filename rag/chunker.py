@@ -4,6 +4,8 @@ from typing import List
 
 from .sections import split_sections
 
+HEADING_EXTENSIONS = (".md", ".html", ".htm")
+
 
 @dataclass
 class Chunk:
@@ -58,7 +60,7 @@ def chunk_documents(docs, size: int = 120, overlap: int = 30) -> List[Chunk]:
     """Turn Documents into Chunks."""
     out = []
     for doc in docs:
-        if doc.path.lower().endswith(".md"):
+        if doc.path.lower().endswith(HEADING_EXTENSIONS):
             sections = split_sections(doc.text)
         else:
             sections = [("", doc.text)]
