@@ -5,7 +5,7 @@ from typing import Dict, Optional
 
 from .text import stopword_signature
 from .retrievers import DEFAULT_RETRIEVER, retriever_from_dict
-from .loader import EXTENSIONS
+from .loader import iter_note_files
 
 CACHE_FILE = ".index_cache.json"
 CACHE_VERSION = 2  # bump when tokenizing/chunking changes
@@ -14,11 +14,8 @@ CACHE_VERSION = 2  # bump when tokenizing/chunking changes
 def fingerprint(folder: str) -> Dict[str, float]:
     """Map relative path -> mtime for every note file."""
     stamps = {}
-    for root, _, files in os.walk(folder):
-        for name in files:
-            if name.lower().endswith(EXTENSIONS):
-                path = os.path.join(root, name)
-                stamps[os.path.relpath(path, folder)] = os.path.getmtime(path)
+    for path in iter_note_files(folder):
+        stamps[os.path.relpath(path, folder)] = os.path.getmtime(path)
     return stamps
 
 
