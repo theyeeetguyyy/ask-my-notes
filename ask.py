@@ -9,6 +9,7 @@ from rag.chunker import chunk_documents
 from rag.retrievers import DEFAULT_RETRIEVER, RETRIEVERS, build_retriever
 from rag.llm import LLMError, complete, have_api_key
 from rag.loader import load_documents
+from rag.output import format_passages, location, paint
 from rag.prompt import SYSTEM, build_user_prompt
 from rag.text import read_stopword_file, set_stopwords
 
@@ -35,11 +36,7 @@ def cmd_search(args):
 
 
 def print_passages(results):
-    for score, chunk in results:
-        where = chunk.source + (f" > {chunk.heading}" if chunk.heading else "")
-        print(f"[{score:.3f}] {where} (chunk {chunk.id})")
-        print(chunk.text)
-        print()
+    print(format_passages(results))
 
 
 def cmd_ask(args):
@@ -59,7 +56,7 @@ def cmd_ask(args):
     print(answer)
     print("\nSources:")
     for n, (_, chunk) in enumerate(results, start=1):
-        print(f"  [{n}] {chunk.source}")
+        print(f"  [{n}] {paint(location(chunk), 'cyan')}")
 
 
 def cmd_chat(args):
