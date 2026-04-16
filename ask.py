@@ -55,7 +55,14 @@ def cmd_ask(args):
     index = build_index(args.notes, args.retriever)
     results = index.search(args.question, k=args.k)
     if not results:
-        print("no matching notes found")
+        if args.json:
+            print(json.dumps({"question": args.question, "answer": None, "sources": []}))
+        else:
+            print("no matching notes found")
+        return
+    if not have_api_key() and args.json:
+        print(json.dumps({"question": args.question, "answer": None,
+                          "sources": results_as_dicts(results)}, indent=2))
         return
     if not have_api_key():
         print("(ANTHROPIC_API_KEY not set, showing top passages only)\n")
@@ -65,6 +72,10 @@ def cmd_ask(args):
         answer = complete(SYSTEM, build_user_prompt(args.question, results))
     except LLMError as e:
         sys.exit(f"error: {e}")
+    if args.json:
+        print(json.dumps({"question": args.question, "answer": answer,
+                          "sources": results_as_dicts(results)}, indent=2))
+        return
     print(answer)
     print("\nSources:")
     for n, (_, chunk) in enumerate(results, start=1):
