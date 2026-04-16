@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """ask-my-notes command line entry point."""
 import argparse
+import json
 import os
 import sys
 
@@ -29,10 +30,21 @@ def build_index(folder: str, retriever: str = DEFAULT_RETRIEVER):
 def cmd_search(args):
     index = build_index(args.notes, args.retriever)
     results = index.search(args.query, k=args.k)
+    if args.json:
+        print(json.dumps(results_as_dicts(results), indent=2))
+        return
     if not results:
         print("no matches")
         return
     print_passages(results)
+
+
+def results_as_dicts(results):
+    return [
+        {"score": round(score, 4), "source": c.source, "heading": c.heading,
+         "chunk": c.id, "text": c.text}
+        for score, c in results
+    ]
 
 
 def print_passages(results):
@@ -92,6 +104,8 @@ def main() -> None:
     parser.add_argument("--stopwords", metavar="FILE",
                         default=os.environ.get("ASK_STOPWORDS"),
                         help="extra stopwords, one per line")
+    parser.add_argument("--json", action="store_true",
+                        help="machine-readable output (search and ask)")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("search", help="show the best matching passages")
