@@ -51,6 +51,26 @@ def print_passages(results):
     print(format_passages(results))
 
 
+def cmd_stats(args):
+    index = build_index(args.notes, args.retriever)
+    chunks = index.chunks
+    sources = {c.source for c in chunks}
+    words = [len(c.text.split()) for c in chunks]
+    info = {
+        "notes_folder": args.notes,
+        "retriever": args.retriever,
+        "files": len(sources),
+        "chunks": len(chunks),
+        "avg_words_per_chunk": round(sum(words) / len(words), 1),
+        "max_words_per_chunk": max(words),
+    }
+    if args.json:
+        print(json.dumps(info, indent=2))
+        return
+    for key, value in info.items():
+        print(f"{key.replace('_', ' '):>22}: {value}")
+
+
 def cmd_ask(args):
     index = build_index(args.notes, args.retriever)
     results = index.search(args.question, k=args.k)
@@ -128,6 +148,9 @@ def main() -> None:
     a.add_argument("question")
     a.add_argument("-k", type=int, default=4)
     a.set_defaults(func=cmd_ask)
+
+    st = sub.add_parser("stats", help="show index statistics")
+    st.set_defaults(func=cmd_stats)
 
     c = sub.add_parser("chat", help="interactive question loop")
     c.add_argument("-k", type=int, default=4)
