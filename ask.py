@@ -6,6 +6,7 @@ import os
 import sys
 
 from rag.cache import load_cached, save_cache
+from rag.chat import ChatSession
 from rag.chunker import chunk_documents
 from rag.retrievers import DEFAULT_RETRIEVER, RETRIEVERS, build_retriever
 from rag.llm import LLMError, complete, have_api_key
@@ -104,7 +105,8 @@ def cmd_ask(args):
 
 def cmd_chat(args):
     index = build_index(args.notes, args.retriever)
-    print("Ask about your notes. Empty line or 'exit' to quit.")
+    session = ChatSession(args.memory)
+    print("Ask about your notes. /help for commands, empty line or 'exit' to quit.")
     while True:
         try:
             question = input("> ").strip()
@@ -113,17 +115,26 @@ def cmd_chat(args):
             break
         if not question or question.lower() in ("exit", "quit"):
             break
+        output = session.run_command(question)
+        if output is not None:
+            print(output + "\n")
+            continue
         results = index.search(question, k=args.k)
         if not results:
             print("no matching notes found\n")
             continue
+        session.last_results = results
         if not have_api_key():
             print_passages(results)
             continue
         try:
-            print(complete(SYSTEM, build_user_prompt(question, results)))
+            answer = complete(SYSTEM, build_user_prompt(question, results),
+                              history=session.history_messages())
         except LLMError as e:
             print(f"error: {e}")
+            continue
+        session.remember(question, answer)
+        print(answer)
         print()
 
 
@@ -154,6 +165,8 @@ def main() -> None:
 
     c = sub.add_parser("chat", help="interactive question loop")
     c.add_argument("-k", type=int, default=4)
+    c.add_argument("--memory", type=int, default=3, metavar="N",
+                   help="remember the last N turns (0 = none)")
     c.set_defaults(func=cmd_chat)
 
     args = parser.parse_args()
