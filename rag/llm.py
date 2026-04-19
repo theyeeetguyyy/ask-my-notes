@@ -3,6 +3,7 @@ import json
 import os
 import urllib.error
 import urllib.request
+from typing import List, Optional
 
 API_URL = "https://api.anthropic.com/v1/messages"
 DEFAULT_MODEL = "claude-sonnet-5-5"
@@ -17,8 +18,11 @@ def have_api_key() -> bool:
 
 
 def complete(system: str, user: str, max_tokens: int = 1024,
-             timeout: int = 60) -> str:
-    """Send one user message and return the reply text."""
+             timeout: int = 60, history: Optional[List[dict]] = None) -> str:
+    """Send one user message and return the reply text.
+
+    `history` is an optional list of earlier {"role", "content"} messages.
+    """
     key = os.environ.get("ANTHROPIC_API_KEY")
     if not key:
         raise LLMError("ANTHROPIC_API_KEY is not set")
@@ -26,7 +30,7 @@ def complete(system: str, user: str, max_tokens: int = 1024,
         "model": os.environ.get("ASK_MODEL", DEFAULT_MODEL),
         "max_tokens": max_tokens,
         "system": system,
-        "messages": [{"role": "user", "content": user}],
+        "messages": list(history or []) + [{"role": "user", "content": user}],
     }
     req = urllib.request.Request(
         API_URL,
