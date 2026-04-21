@@ -8,6 +8,7 @@ import sys
 from rag.cache import load_cached, save_cache
 from rag.chat import ChatSession
 from rag.chunker import chunk_documents
+from rag.citations import invalid_citations
 from rag.retrievers import DEFAULT_RETRIEVER, RETRIEVERS, build_retriever
 from rag.llm import LLMError, complete, have_api_key
 from rag.loader import load_documents
@@ -50,6 +51,14 @@ def results_as_dicts(results):
 
 def print_passages(results):
     print(format_passages(results))
+
+
+def warn_bad_citations(answer, num_sources):
+    bad = invalid_citations(answer, num_sources)
+    if bad:
+        nums = ", ".join(f"[{n}]" for n in bad)
+        print(paint(f"warning: answer cites {nums} but only {num_sources} "
+                    "passages were provided", "yellow"), file=sys.stderr)
 
 
 def cmd_stats(args):
@@ -98,6 +107,7 @@ def cmd_ask(args):
                           "sources": results_as_dicts(results)}, indent=2))
         return
     print(answer)
+    warn_bad_citations(answer, len(results))
     print("\nSources:")
     for n, (_, chunk) in enumerate(results, start=1):
         print(f"  [{n}] {paint(location(chunk), 'cyan')}")
@@ -135,6 +145,7 @@ def cmd_chat(args):
             continue
         session.remember(question, answer)
         print(answer)
+        warn_bad_citations(answer, len(results))
         print()
 
 
