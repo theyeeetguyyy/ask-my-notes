@@ -1,10 +1,13 @@
 """Minimal Claude Messages API client (urllib only)."""
 import json
+import logging
 import os
 import time
 import urllib.error
 import urllib.request
 from typing import List, Optional
+
+log = logging.getLogger(__name__)
 
 API_URL = "https://api.anthropic.com/v1/messages"
 DEFAULT_MODEL = "claude-sonnet-5-5"
@@ -36,7 +39,8 @@ def _send_with_retry(req, timeout: int) -> dict:
                 pass
             if e.code in RETRY_STATUS and attempt < MAX_RETRIES:
                 delay = _retry_delay(e, attempt)
-                print(f"retry {attempt + 1}: HTTP {e.code}, waiting {delay}s")
+                log.warning("HTTP %s, retry %d/%d in %.0fs",
+                            e.code, attempt + 1, MAX_RETRIES, delay)
                 time.sleep(delay)
                 continue
             raise LLMError(f"API returned HTTP {e.code}: {detail}") from None

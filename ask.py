@@ -2,6 +2,7 @@
 """ask-my-notes command line entry point."""
 import argparse
 import json
+import logging
 import os
 import sys
 
@@ -181,6 +182,7 @@ def main() -> None:
     c.set_defaults(func=cmd_chat)
 
     args = parser.parse_args()
+    logging.basicConfig(level=logging.WARNING, format="%(message)s")
     if args.stopwords:
         try:
             set_stopwords(read_stopword_file(args.stopwords))
