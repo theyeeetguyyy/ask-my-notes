@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ask-my-notes"
+version = "0.2.0"
+description = "Ask questions about your markdown notes (stdlib-only RAG CLI)"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+ask-my-notes = "ask:main"
+
+[tool.setuptools]
+py-modules = ["ask"]
+packages = ["rag"]
