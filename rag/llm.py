@@ -1,6 +1,7 @@
 """Minimal Claude Messages API client (urllib only)."""
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 from typing import List, Optional
@@ -15,6 +16,43 @@ class LLMError(Exception):
 
 def have_api_key() -> bool:
     return bool(os.environ.get("ANTHROPIC_API_KEY"))
+
+
+RETRY_STATUS = (429, 500, 502, 503, 504, 529)
+MAX_RETRIES = 3
+
+
+def _send_with_retry(req, timeout: int) -> dict:
+    """POST the request, retrying 429/5xx with exponential backoff."""
+    for attempt in range(MAX_RETRIES + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode("utf-8", errors="replace")
+            try:
+                detail = json.loads(detail)["error"]["message"]
+            except (ValueError, KeyError, TypeError):
+                pass
+            if e.code in RETRY_STATUS and attempt < MAX_RETRIES:
+                delay = _retry_delay(e, attempt)
+                print(f"retry {attempt + 1}: HTTP {e.code}, waiting {delay}s")
+                time.sleep(delay)
+                continue
+            raise LLMError(f"API returned HTTP {e.code}: {detail}") from None
+        except urllib.error.URLError as e:
+            raise LLMError(f"could not reach the API: {e.reason}") from None
+        except TimeoutError:
+            raise LLMError(f"request timed out after {timeout}s") from None
+    raise LLMError("gave up after retries")  # not reached
+
+
+def _retry_delay(err: urllib.error.HTTPError, attempt: int) -> float:
+    header = err.headers.get("retry-after") if err.headers else None
+    try:
+        return min(float(header), 30.0)
+    except (TypeError, ValueError):
+        return float(2 ** attempt)
 
 
 def complete(system: str, user: str, max_tokens: int = 1024,
@@ -42,20 +80,7 @@ def complete(system: str, user: str, max_tokens: int = 1024,
         },
         method="POST",
     )
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        detail = e.read().decode("utf-8", errors="replace")
-        try:
-            detail = json.loads(detail)["error"]["message"]
-        except (ValueError, KeyError, TypeError):
-            pass
-        raise LLMError(f"API returned HTTP {e.code}: {detail}") from None
-    except urllib.error.URLError as e:
-        raise LLMError(f"could not reach the API: {e.reason}") from None
-    except TimeoutError:
-        raise LLMError(f"request timed out after {timeout}s") from None
+    data = _send_with_retry(req, timeout)
     try:
         return data["content"][0]["text"]
     except (KeyError, IndexError, TypeError):
