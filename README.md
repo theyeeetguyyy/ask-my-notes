@@ -1,6 +1,6 @@
 # ask-my-notes
 
-Ask questions about a folder of `.md` / `.txt` notes from the command line.
+Ask questions about a folder of `.md` / `.txt` / `.html` notes from the command line.
 
 Retrieval-augmented generation (RAG) means finding the passages most relevant
 to a question first, then handing only those to a language model to answer from.
@@ -18,7 +18,8 @@ Pure Python 3 standard library. No pip installs.
    vectors) is built. It is cached in `.index_cache.json` and rebuilt when any
    note's modification time changes.
 4. **Retrieve**: the query is vectorised the same way and chunks are ranked by
-   cosine similarity (tfidf) or Okapi BM25 (`--retriever bm25`).
+   cosine similarity (tfidf), Okapi BM25 (default), or a reciprocal-rank-fusion mix of both
+   (`--retriever hybrid`).
 5. **Generate**: the top chunks are numbered `[1]..[k]` and sent to the Claude
    Messages API, which is told to answer only from them and cite `[n]`.
 
@@ -31,7 +32,9 @@ their source files.
 python ask.py search "how do I undo a commit"      # retrieval only, no API key needed
 python ask.py ask "which status code means rate limited?"
 python ask.py chat                                  # interactive, empty line to quit
-python ask.py --retriever bm25 search "429"          # tfidf (default) or bm25
+python ask.py --retriever tfidf search "429"         # bm25 (default), tfidf or hybrid
+python ask.py --json search "tmux"                  # machine-readable output
+python ask.py stats                                 # index statistics
 python ask.py --notes ~/my-notes ask "what did I write about sleep?"
 python ask.py ask "pasta tips" -k 6                 # use 6 passages
 ```
@@ -48,6 +51,8 @@ python -m unittest discover -s tests
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` | API key; if unset, retrieval-only mode | unset |
 | `ASK_MODEL` | model name sent to the API | `claude-sonnet-5-5` |
+| `ASK_STOPWORDS` | file with extra stopwords | unset |
+| `NO_COLOR` | disable ANSI colors | unset |
 
 ## Layout
 

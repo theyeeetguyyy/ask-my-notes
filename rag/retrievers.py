@@ -7,7 +7,7 @@ from .hybrid import HybridIndex
 from .index import Index
 
 RETRIEVERS = {"tfidf": Index, "bm25": BM25Index, "hybrid": HybridIndex}
-DEFAULT_RETRIEVER = "tfidf"
+DEFAULT_RETRIEVER = "bm25"
 
 
 def build_retriever(name: str, chunks: List[Chunk]):
