@@ -67,6 +67,13 @@ rag/retrievers.py pick a retriever by name
 rag/sections.py   split markdown by heading
 rag/cache.py      on-disk index cache
 rag/prompt.py     system prompt and context formatting
+rag/hybrid.py     reciprocal rank fusion of tfidf + bm25
+rag/stemmer.py    light suffix stripping
+rag/htmltext.py   html -> text
+rag/chat.py       chat memory and slash commands
+rag/citations.py  check [n] citations
+rag/output.py     colors and formatting
+docs/             architecture notes
 rag/llm.py        Claude API client (urllib)
 notes/            sample notes
 tests/            unittest suite
