@@ -6,6 +6,7 @@ import logging
 import os
 import sys
 
+from rag.answers import answer_key, get_answer, put_answer
 from rag.cache import load_cached, save_cache
 from rag.chat import ChatSession
 from rag.chunker import chunk_documents
@@ -62,6 +63,20 @@ def warn_bad_citations(answer, num_sources):
                     "passages were provided", "yellow"), file=sys.stderr)
 
 
+def answer_for(question, results, use_cache=True):
+    """Ask the model, reusing a cached answer when the same context came up."""
+    prompt = build_user_prompt(question, results)
+    key = answer_key(question, prompt)
+    if use_cache:
+        hit = get_answer(key)
+        if hit is not None:
+            return hit
+    answer = complete(SYSTEM, prompt)
+    if use_cache:
+        put_answer(key, answer)
+    return answer
+
+
 def cmd_stats(args):
     index = build_index(args.notes, args.retriever)
     chunks = index.chunks
@@ -100,7 +115,7 @@ def cmd_ask(args):
         print_passages(results)
         return
     try:
-        answer = complete(SYSTEM, build_user_prompt(args.question, results))
+        answer = answer_for(args.question, results, not args.no_cache)
     except LLMError as e:
         sys.exit(f"error: {e}")
     if args.json:
@@ -170,6 +185,8 @@ def main() -> None:
     a = sub.add_parser("ask", help="answer a question using the notes")
     a.add_argument("question")
     a.add_argument("-k", type=int, default=4)
+    a.add_argument("--no-cache", action="store_true",
+                   help="do not read or write the answer cache")
     a.set_defaults(func=cmd_ask)
 
     st = sub.add_parser("stats", help="show index statistics")
