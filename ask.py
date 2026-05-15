@@ -12,7 +12,7 @@ from rag.chat import ChatSession
 from rag.chunker import chunk_documents
 from rag.citations import invalid_citations
 from rag.retrievers import DEFAULT_RETRIEVER, RETRIEVERS, build_retriever
-from rag.llm import LLMError, complete, have_api_key
+from rag.llm import DEFAULT_MODEL, LLMError, complete, have_api_key
 from rag.loader import load_documents
 from rag.output import format_passages, location, paint
 from rag.prompt import SYSTEM, build_user_prompt
@@ -66,7 +66,7 @@ def warn_bad_citations(answer, num_sources):
 def answer_for(question, results, use_cache=True):
     """Ask the model, reusing a cached answer when the same context came up."""
     prompt = build_user_prompt(question, results)
-    key = answer_key(question, prompt)
+    key = answer_key(question, prompt, os.environ.get("ASK_MODEL", DEFAULT_MODEL))
     if use_cache:
         hit = get_answer(key)
         if hit is not None:
