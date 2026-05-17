@@ -59,12 +59,8 @@ def _retry_delay(err: urllib.error.HTTPError, attempt: int) -> float:
         return float(2 ** attempt)
 
 
-def complete(system: str, user: str, max_tokens: int = 1024,
-             timeout: int = 60, history: Optional[List[dict]] = None) -> str:
-    """Send one user message and return the reply text.
-
-    `history` is an optional list of earlier {"role", "content"} messages.
-    """
+def _build_request(system: str, user: str, max_tokens: int,
+                   history: Optional[List[dict]], stream: bool = False):
     key = os.environ.get("ANTHROPIC_API_KEY")
     if not key:
         raise LLMError("ANTHROPIC_API_KEY is not set")
@@ -74,7 +70,9 @@ def complete(system: str, user: str, max_tokens: int = 1024,
         "system": system,
         "messages": list(history or []) + [{"role": "user", "content": user}],
     }
-    req = urllib.request.Request(
+    if stream:
+        body["stream"] = True
+    return urllib.request.Request(
         API_URL,
         data=json.dumps(body).encode("utf-8"),
         headers={
@@ -84,6 +82,15 @@ def complete(system: str, user: str, max_tokens: int = 1024,
         },
         method="POST",
     )
+
+
+def complete(system: str, user: str, max_tokens: int = 1024,
+             timeout: int = 60, history: Optional[List[dict]] = None) -> str:
+    """Send one user message and return the reply text.
+
+    `history` is an optional list of earlier {"role", "content"} messages.
+    """
+    req = _build_request(system, user, max_tokens, history)
     data = _send_with_retry(req, timeout)
     try:
         return data["content"][0]["text"]
