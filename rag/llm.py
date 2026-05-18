@@ -7,6 +7,8 @@ import urllib.error
 import urllib.request
 from typing import List, Optional
 
+from .sse import iter_text_deltas
+
 log = logging.getLogger(__name__)
 
 API_URL = "https://api.anthropic.com/v1/messages"
@@ -32,11 +34,7 @@ def _send_with_retry(req, timeout: int) -> dict:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
-            detail = e.read().decode("utf-8", errors="replace")
-            try:
-                detail = json.loads(detail)["error"]["message"]
-            except (ValueError, KeyError, TypeError):
-                pass
+            detail = _error_detail(e)
             if e.code in RETRY_STATUS and attempt < MAX_RETRIES:
                 delay = _retry_delay(e, attempt)
                 log.warning("HTTP %s, retry %d/%d in %.0fs",
@@ -49,6 +47,14 @@ def _send_with_retry(req, timeout: int) -> dict:
         except TimeoutError:
             raise LLMError(f"request timed out after {timeout}s") from None
     raise LLMError("gave up after retries")  # not reached
+
+
+def _error_detail(err: urllib.error.HTTPError) -> str:
+    detail = err.read().decode("utf-8", errors="replace")
+    try:
+        return json.loads(detail)["error"]["message"]
+    except (ValueError, KeyError, TypeError):
+        return detail
 
 
 def _retry_delay(err: urllib.error.HTTPError, attempt: int) -> float:
@@ -96,3 +102,20 @@ def complete(system: str, user: str, max_tokens: int = 1024,
         return data["content"][0]["text"]
     except (KeyError, IndexError, TypeError):
         raise LLMError(f"unexpected response shape: {str(data)[:200]}") from None
+
+
+def stream_complete(system: str, user: str, max_tokens: int = 1024,
+                    timeout: int = 60, history: Optional[List[dict]] = None):
+    """Yield the reply text piece by piece as the API streams it."""
+    req = _build_request(system, user, max_tokens, history, stream=True)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            yield from iter_text_deltas(resp)
+    except urllib.error.HTTPError as e:
+        raise LLMError(f"API returned HTTP {e.code}: {_error_detail(e)}") from None
+    except urllib.error.URLError as e:
+        raise LLMError(f"could not reach the API: {e.reason}") from None
+    except TimeoutError:
+        raise LLMError(f"stream timed out after {timeout}s") from None
+    except ValueError as e:
+        raise LLMError(f"stream error: {e}") from None
