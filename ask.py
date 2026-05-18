@@ -185,13 +185,16 @@ def cmd_chat(args):
             print_passages(results)
             continue
         try:
-            answer = complete(SYSTEM, build_user_prompt(question, results),
-                              history=session.history_messages())
+            if args.stream:
+                answer = stream_answer(question, results, history=session.history_messages())
+            else:
+                answer = complete(SYSTEM, build_user_prompt(question, results),
+                                  history=session.history_messages())
+                print(answer)
         except LLMError as e:
             print(f"error: {e}")
             continue
         session.remember(question, answer)
-        print(answer)
         warn_bad_citations(answer, len(results))
         print()
 
@@ -227,6 +230,8 @@ def main() -> None:
 
     c = sub.add_parser("chat", help="interactive question loop")
     c.add_argument("-k", type=int, default=4)
+    c.add_argument("--stream", action="store_true",
+                   help="print answers as they are generated")
     c.add_argument("--memory", type=int, default=3, metavar="N",
                    help="remember the last N turns (0 = none)")
     c.set_defaults(func=cmd_chat)
