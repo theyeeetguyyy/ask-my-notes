@@ -119,8 +119,7 @@ def cmd_stats(args):
 
 
 def print_sources(results):
-    print("
-Sources:")
+    print("\nSources:")
     for n, (_, chunk) in enumerate(results, start=1):
         print(f"  [{n}] {paint(location(chunk), 'cyan')}")
 
