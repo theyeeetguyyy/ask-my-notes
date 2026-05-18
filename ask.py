@@ -92,7 +92,6 @@ def stream_answer(question, results, use_cache=True, history=None):
         pieces.append(piece)
     print()
     answer = "".join(pieces)
-    print("DEBUG streamed", len(pieces), "pieces", file=sys.stderr)
     if use_cache and not history:
         put_answer(key, answer)
     return answer
