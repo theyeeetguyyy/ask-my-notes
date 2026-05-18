@@ -12,7 +12,7 @@ from rag.chat import ChatSession
 from rag.chunker import chunk_documents
 from rag.citations import invalid_citations
 from rag.retrievers import DEFAULT_RETRIEVER, RETRIEVERS, build_retriever
-from rag.llm import DEFAULT_MODEL, LLMError, complete, have_api_key
+from rag.llm import DEFAULT_MODEL, LLMError, complete, have_api_key, stream_complete
 from rag.loader import load_documents
 from rag.output import format_passages, location, paint
 from rag.prompt import SYSTEM, build_user_prompt
@@ -77,6 +77,27 @@ def answer_for(question, results, use_cache=True):
     return answer
 
 
+def stream_answer(question, results, use_cache=True, history=None):
+    """Print the answer as it arrives and return the full text."""
+    prompt = build_user_prompt(question, results)
+    key = answer_key(question, prompt, os.environ.get("ASK_MODEL", DEFAULT_MODEL))
+    if use_cache and not history:
+        hit = get_answer(key)
+        if hit is not None:
+            print(hit)
+            return hit
+    pieces = []
+    for piece in stream_complete(SYSTEM, prompt, history=history):
+        print(piece, end="", flush=True)
+        pieces.append(piece)
+    print()
+    answer = "".join(pieces)
+    print("DEBUG streamed", len(pieces), "pieces", file=sys.stderr)
+    if use_cache and not history:
+        put_answer(key, answer)
+    return answer
+
+
 def cmd_stats(args):
     index = build_index(args.notes, args.retriever)
     chunks = index.chunks
@@ -97,6 +118,13 @@ def cmd_stats(args):
         print(f"{key.replace('_', ' '):>22}: {value}")
 
 
+def print_sources(results):
+    print("
+Sources:")
+    for n, (_, chunk) in enumerate(results, start=1):
+        print(f"  [{n}] {paint(location(chunk), 'cyan')}")
+
+
 def cmd_ask(args):
     index = build_index(args.notes, args.retriever)
     results = index.search(args.question, k=args.k)
@@ -115,6 +143,11 @@ def cmd_ask(args):
         print_passages(results)
         return
     try:
+        if args.stream and not args.json:
+            answer = stream_answer(args.question, results, not args.no_cache)
+            warn_bad_citations(answer, len(results))
+            print_sources(results)
+            return
         answer = answer_for(args.question, results, not args.no_cache)
     except LLMError as e:
         sys.exit(f"error: {e}")
@@ -185,6 +218,8 @@ def main() -> None:
     a = sub.add_parser("ask", help="answer a question using the notes")
     a.add_argument("question")
     a.add_argument("-k", type=int, default=4)
+    a.add_argument("--stream", action="store_true",
+                   help="print the answer as it is generated")
     a.add_argument("--no-cache", action="store_true",
                    help="do not read or write the answer cache")
     a.set_defaults(func=cmd_ask)
