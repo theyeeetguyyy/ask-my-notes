@@ -28,3 +28,24 @@ def iter_events(lines: Iterable[bytes]) -> Iterator[Tuple[str, str]]:
             data.append(value)
     if data:  # stream ended without a trailing blank line
         yield event, "\n".join(data)
+
+
+def iter_text_deltas(lines: Iterable[bytes]) -> Iterator[str]:
+    """Yield the text pieces of a streamed Messages API reply.
+
+    Raises ValueError if the stream carries an error event.
+    """
+    for event, data in iter_events(lines):
+        try:
+            payload = json.loads(data)
+        except ValueError:
+            continue
+        if event == "error":
+            err = payload.get("error", {})
+            raise ValueError(err.get("message", "stream error"))
+        if event == "content_block_delta":
+            delta = payload.get("delta", {})
+            if delta.get("type") == "text_delta":
+                yield delta.get("text", "")
+        elif event == "message_stop":
+            return
