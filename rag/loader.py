@@ -2,7 +2,7 @@
 import fnmatch
 import os
 from dataclasses import dataclass
-from typing import Iterator, List
+from typing import Iterator, List, Sequence
 
 from .htmltext import html_to_text
 
@@ -67,4 +67,21 @@ def load_documents(folder: str) -> List[Document]:
             text = html_to_text(text)
         if text.strip():
             docs.append(Document(os.path.relpath(path, folder), text))
+    return docs
+
+
+def folder_label(folder: str) -> str:
+    return os.path.basename(os.path.normpath(folder)) or folder
+
+
+def load_from_folders(folders: Sequence[str]) -> List[Document]:
+    """Load several note folders. With more than one, paths get the folder
+    name as a prefix so identical file names do not collide."""
+    if len(folders) == 1:
+        return load_documents(folders[0])
+    docs: List[Document] = []
+    for folder in folders:
+        prefix = folder_label(folder)
+        for doc in load_documents(folder):
+            docs.append(Document(f"{prefix}/{doc.path}", doc.text))
     return docs
