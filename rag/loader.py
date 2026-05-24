@@ -2,7 +2,7 @@
 import fnmatch
 import os
 from dataclasses import dataclass
-from typing import Iterator, List, Sequence
+from typing import Iterator, List, Optional, Sequence
 
 from .htmltext import html_to_text
 
@@ -57,16 +57,25 @@ def iter_note_files(folder: str) -> Iterator[str]:
             yield path
 
 
+def read_document(path: str, rel_path: str) -> Optional[Document]:
+    """Read one note file; None when it has no text."""
+    with open(path, "r", encoding="utf-8", errors="ignore") as f:
+        text = f.read()
+    if path.lower().endswith(HTML_EXTENSIONS):
+        text = html_to_text(text)
+    if not text.strip():
+        return None
+    return Document(rel_path, text)
+
+
 def load_documents(folder: str) -> List[Document]:
     """Read every note under `folder` into a Document (empty notes skipped)."""
     docs = []
     for path in iter_note_files(folder):
-        with open(path, "r", encoding="utf-8", errors="ignore") as f:
-            text = f.read()
-        if path.lower().endswith(HTML_EXTENSIONS):
-            text = html_to_text(text)
-        if text.strip():
-            docs.append(Document(os.path.relpath(path, folder), text))
+        rel = os.path.relpath(path, folder).replace(os.sep, "/")
+        doc = read_document(path, rel)
+        if doc:
+            docs.append(doc)
     return docs
 
 
