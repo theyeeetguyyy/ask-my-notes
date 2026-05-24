@@ -34,6 +34,10 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(s["retriever"], "tfidf")
         self.assertEqual(s["k"], 9)
 
+    def test_tilde_is_expanded(self):
+        s = resolve({"notes": "~/stuff"}, env={})
+        self.assertNotIn("~", s["notes"][0])
+
     def test_bad_k_in_env_is_ignored(self):
         self.assertEqual(resolve({"k": 5}, env={"ASK_K": "many"})["k"], 5)
 
