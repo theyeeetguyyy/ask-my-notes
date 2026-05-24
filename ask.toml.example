@@ -1,0 +1,6 @@
+# copy to ask.toml in the folder you run ask.py from
+notes = ["notes", "~/work-notes"]   # one folder or a list
+retriever = "bm25"                  # tfidf | bm25 | hybrid
+k = 4                               # passages per question
+memory = 3                          # chat turns to remember
+# stopwords = "my-stopwords.txt"
