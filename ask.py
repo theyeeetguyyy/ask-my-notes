@@ -106,7 +106,7 @@ def cmd_stats(args):
     sources = {c.source for c in chunks}
     words = [len(c.text.split()) for c in chunks]
     info = {
-        "notes_folders": args.notes,
+        "notes_folders": ", ".join(args.notes),
         "retriever": args.retriever,
         "files": len(sources),
         "chunks": len(chunks),
