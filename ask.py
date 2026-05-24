@@ -10,24 +10,27 @@ from rag.answers import answer_key, get_answer, put_answer
 from rag.cache import load_cached, save_cache
 from rag.chat import ChatSession
 from rag.chunker import chunk_documents
+from rag.config import load_config, resolve
 from rag.citations import invalid_citations
 from rag.retrievers import DEFAULT_RETRIEVER, RETRIEVERS, build_retriever
 from rag.llm import DEFAULT_MODEL, LLMError, complete, have_api_key, stream_complete
-from rag.loader import load_documents
+from rag.loader import load_from_folders
 from rag.output import format_passages, location, paint
 from rag.prompt import SYSTEM, build_user_prompt
 from rag.text import read_stopword_file, set_stopwords
 
 
-def build_index(folder: str, retriever: str = DEFAULT_RETRIEVER):
-    cached = load_cached(folder, retriever)
+def build_index(folders, retriever: str = DEFAULT_RETRIEVER):
+    if isinstance(folders, str):
+        folders = [folders]
+    cached = load_cached(folders, retriever)
     if cached:
         return cached
-    docs = load_documents(folder)
+    docs = load_from_folders(folders)
     if not docs:
-        sys.exit(f"no .md or .txt notes found in {folder!r}")
+        sys.exit(f"no notes found in {', '.join(map(repr, folders))}")
     index = build_retriever(retriever, chunk_documents(docs))
-    save_cache(folder, index, retriever)
+    save_cache(folders, index, retriever)
     return index
 
 
@@ -103,7 +106,7 @@ def cmd_stats(args):
     sources = {c.source for c in chunks}
     words = [len(c.text.split()) for c in chunks]
     info = {
-        "notes_folder": args.notes,
+        "notes_folders": args.notes,
         "retriever": args.retriever,
         "files": len(sources),
         "chunks": len(chunks),
@@ -200,12 +203,15 @@ def cmd_chat(args):
 
 
 def main() -> None:
+    settings = resolve(load_config())
     parser = argparse.ArgumentParser(description="Ask questions about your notes.")
-    parser.add_argument("--notes", default="notes", help="folder with .md/.txt files")
+    parser.add_argument("--notes", action="append", metavar="DIR",
+                        help="folder with notes (repeat for several)")
     parser.add_argument("--retriever", choices=sorted(RETRIEVERS),
-                        default=DEFAULT_RETRIEVER, help="ranking method")
+                        default=settings["retriever"] or DEFAULT_RETRIEVER,
+                        help="ranking method")
     parser.add_argument("--stopwords", metavar="FILE",
-                        default=os.environ.get("ASK_STOPWORDS"),
+                        default=os.environ.get("ASK_STOPWORDS") or settings["stopwords"],
                         help="extra stopwords, one per line")
     parser.add_argument("--json", action="store_true",
                         help="machine-readable output (search and ask)")
@@ -213,12 +219,12 @@ def main() -> None:
 
     p = sub.add_parser("search", help="show the best matching passages")
     p.add_argument("query")
-    p.add_argument("-k", type=int, default=4)
+    p.add_argument("-k", type=int, default=settings["k"])
     p.set_defaults(func=cmd_search)
 
     a = sub.add_parser("ask", help="answer a question using the notes")
     a.add_argument("question")
-    a.add_argument("-k", type=int, default=4)
+    a.add_argument("-k", type=int, default=settings["k"])
     a.add_argument("--stream", action="store_true",
                    help="print the answer as it is generated")
     a.add_argument("--no-cache", action="store_true",
@@ -229,14 +235,15 @@ def main() -> None:
     st.set_defaults(func=cmd_stats)
 
     c = sub.add_parser("chat", help="interactive question loop")
-    c.add_argument("-k", type=int, default=4)
+    c.add_argument("-k", type=int, default=settings["k"])
     c.add_argument("--stream", action="store_true",
                    help="print answers as they are generated")
-    c.add_argument("--memory", type=int, default=3, metavar="N",
+    c.add_argument("--memory", type=int, default=settings["memory"], metavar="N",
                    help="remember the last N turns (0 = none)")
     c.set_defaults(func=cmd_chat)
 
     args = parser.parse_args()
+    args.notes = args.notes or settings["notes"]
     logging.basicConfig(level=logging.WARNING, format="%(message)s")
     if args.stopwords:
         try:
