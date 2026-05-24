@@ -45,6 +45,21 @@ Run the tests:
 python -m unittest discover -s tests
 ```
 
+## Configuration
+
+Put an `ask.toml` next to where you run the tool (see `ask.toml.example`):
+
+```toml
+notes = ["notes", "~/work-notes"]
+retriever = "hybrid"
+k = 5
+```
+
+Command line flags beat environment variables, which beat `ask.toml`.
+With more than one notes folder, paths in results get the folder name as a
+prefix (`work-notes/todo.md`). Needs Python 3.11+ for `tomllib`; on older
+versions the file is ignored.
+
 ## Environment variables
 
 | Variable | Meaning | Default |
@@ -52,6 +67,9 @@ python -m unittest discover -s tests
 | `ANTHROPIC_API_KEY` | API key; if unset, retrieval-only mode | unset |
 | `ASK_MODEL` | model name sent to the API | `claude-sonnet-5-5` |
 | `ASK_STOPWORDS` | file with extra stopwords | unset |
+| `ASK_NOTES` | note folders, separated like `PATH` | `notes` |
+| `ASK_RETRIEVER` | tfidf, bm25 or hybrid | bm25 |
+| `ASK_K` | passages per question | 4 |
 | `NO_COLOR` | disable ANSI colors | unset |
 
 ## Layout
