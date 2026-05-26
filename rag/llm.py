@@ -109,15 +109,24 @@ def complete(system: str, user: str, max_tokens: int = 1024,
         raise LLMError(f"unexpected response shape: {str(data)[:200]}") from None
 
 
+def _open_stream(req, timeout: int):
+    """urlopen with the same retry rules; only the connect step is retried,
+    once tokens are flowing a failure is reported as is."""
+    for attempt in range(MAX_RETRIES + 1):
+        try:
+            return urllib.request.urlopen(req, timeout=timeout)
+        except urllib.error.HTTPError as e:
+            _retry_or_raise(e, attempt)
+    raise LLMError("gave up after retries")  # not reached
+
+
 def stream_complete(system: str, user: str, max_tokens: int = 1024,
                     timeout: int = 60, history: Optional[List[dict]] = None):
     """Yield the reply text piece by piece as the API streams it."""
     req = _build_request(system, user, max_tokens, history, stream=True)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with _open_stream(req, timeout) as resp:
             yield from iter_text_deltas(resp)
-    except urllib.error.HTTPError as e:
-        raise LLMError(f"API returned HTTP {e.code}: {_error_detail(e)}") from None
     except urllib.error.URLError as e:
         raise LLMError(f"could not reach the API: {e.reason}") from None
     except TimeoutError:
