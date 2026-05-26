@@ -58,5 +58,31 @@ class StreamCompleteTests(unittest.TestCase):
                 list(llm.stream_complete("sys", "hi"))
 
 
+@mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test-key"})
+@mock.patch("rag.llm.time.sleep")
+class StreamRetryTests(unittest.TestCase):
+    def test_retries_connect_then_streams(self, sleep):
+        err = urllib.error.HTTPError("http://x", 529, "busy", {}, io.BytesIO(b"{}"))
+        calls = [err, FakeStream(sse("ok"))]
+        with mock.patch("urllib.request.urlopen", side_effect=calls):
+            self.assertEqual(list(llm.stream_complete("s", "u")), ["ok"])
+        self.assertEqual(sleep.call_count, 1)
+
+    def test_gives_up_after_max_retries(self, sleep):
+        def boom(*a, **k):
+            raise urllib.error.HTTPError("http://x", 503, "down", {}, io.BytesIO(b"{}"))
+        with mock.patch("urllib.request.urlopen", side_effect=boom):
+            with self.assertRaisesRegex(llm.LLMError, "503"):
+                list(llm.stream_complete("s", "u"))
+        self.assertEqual(sleep.call_count, llm.MAX_RETRIES)
+
+    def test_client_error_not_retried(self, sleep):
+        err = urllib.error.HTTPError("http://x", 400, "bad", {}, io.BytesIO(b"{}"))
+        with mock.patch("urllib.request.urlopen", side_effect=err):
+            with self.assertRaises(llm.LLMError):
+                list(llm.stream_complete("s", "u"))
+        sleep.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
