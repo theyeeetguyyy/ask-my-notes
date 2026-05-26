@@ -27,6 +27,18 @@ RETRY_STATUS = (429, 500, 502, 503, 504, 529)
 MAX_RETRIES = 3
 
 
+def _retry_or_raise(e: urllib.error.HTTPError, attempt: int) -> None:
+    """Sleep and return if the error is worth retrying, else raise LLMError."""
+    detail = _error_detail(e)
+    if e.code in RETRY_STATUS and attempt < MAX_RETRIES:
+        delay = _retry_delay(e, attempt)
+        log.warning("HTTP %s, retry %d/%d in %.0fs",
+                    e.code, attempt + 1, MAX_RETRIES, delay)
+        time.sleep(delay)
+        return
+    raise LLMError(f"API returned HTTP {e.code}: {detail}") from None
+
+
 def _send_with_retry(req, timeout: int) -> dict:
     """POST the request, retrying 429/5xx with exponential backoff."""
     for attempt in range(MAX_RETRIES + 1):
@@ -34,14 +46,7 @@ def _send_with_retry(req, timeout: int) -> dict:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
-            detail = _error_detail(e)
-            if e.code in RETRY_STATUS and attempt < MAX_RETRIES:
-                delay = _retry_delay(e, attempt)
-                log.warning("HTTP %s, retry %d/%d in %.0fs",
-                            e.code, attempt + 1, MAX_RETRIES, delay)
-                time.sleep(delay)
-                continue
-            raise LLMError(f"API returned HTTP {e.code}: {detail}") from None
+            _retry_or_raise(e, attempt)
         except urllib.error.URLError as e:
             raise LLMError(f"could not reach the API: {e.reason}") from None
         except TimeoutError:
