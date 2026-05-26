@@ -5,7 +5,7 @@ from typing import Dict, List, Optional, Sequence, Union
 
 from .text import stopword_signature
 from .retrievers import DEFAULT_RETRIEVER, retriever_from_dict
-from .loader import folder_label, iter_note_files
+from .loader import note_paths
 
 CACHE_FILE = ".index_cache.json"
 CACHE_VERSION = 2  # bump when tokenizing/chunking changes
@@ -16,18 +16,9 @@ def as_folders(folders: Union[str, Sequence[str]]) -> List[str]:
 
 
 def fingerprint(folders: Union[str, Sequence[str]]) -> Dict[str, float]:
-    """Map relative path -> mtime for every note file.
-
-    With several folders the keys get the folder name prefix, like the
-    document paths do.
-    """
-    folders = as_folders(folders)
-    stamps = {}
-    for folder in folders:
-        prefix = folder_label(folder) + "/" if len(folders) > 1 else ""
-        for path in iter_note_files(folder):
-            stamps[prefix + os.path.relpath(path, folder).replace(os.sep, "/")] = os.path.getmtime(path)
-    return stamps
+    """Map document path -> mtime for every note file."""
+    return {key: os.path.getmtime(path)
+            for key, path in note_paths(as_folders(folders)).items()}
 
 
 def load_cached(folder: Union[str, Sequence[str]], retriever: str = DEFAULT_RETRIEVER,

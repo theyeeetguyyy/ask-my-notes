@@ -2,7 +2,7 @@
 import fnmatch
 import os
 from dataclasses import dataclass
-from typing import Iterator, List, Optional, Sequence
+from typing import Dict, Iterator, List, Optional, Sequence
 
 from .htmltext import html_to_text
 
@@ -81,6 +81,17 @@ def load_documents(folder: str) -> List[Document]:
 
 def folder_label(folder: str) -> str:
     return os.path.basename(os.path.normpath(folder)) or folder
+
+
+def note_paths(folders: Sequence[str]) -> Dict[str, str]:
+    """Map document path (as it appears in results) -> file on disk."""
+    found: Dict[str, str] = {}
+    for folder in folders:
+        prefix = folder_label(folder) + "/" if len(folders) > 1 else ""
+        for path in iter_note_files(folder):
+            rel = os.path.relpath(path, folder).replace(os.sep, "/")
+            found[prefix + rel] = path
+    return found
 
 
 def load_from_folders(folders: Sequence[str]) -> List[Document]:
