@@ -9,15 +9,16 @@ import sys
 from rag.answers import answer_key, get_answer, put_answer
 from rag.cache import load_cached, save_cache
 from rag.chat import ChatSession
-from rag.chunker import chunk_documents
+from rag.chunkcache import chunks_for
 from rag.config import load_config, resolve
 from rag.citations import invalid_citations
 from rag.retrievers import DEFAULT_RETRIEVER, RETRIEVERS, build_retriever
 from rag.llm import DEFAULT_MODEL, LLMError, complete, have_api_key, stream_complete
-from rag.loader import load_from_folders
 from rag.output import format_passages, location, paint
 from rag.prompt import SYSTEM, build_user_prompt
 from rag.text import read_stopword_file, set_stopwords
+
+log = logging.getLogger("ask")
 
 
 def build_index(folders, retriever: str = DEFAULT_RETRIEVER):
@@ -26,10 +27,11 @@ def build_index(folders, retriever: str = DEFAULT_RETRIEVER):
     cached = load_cached(folders, retriever)
     if cached:
         return cached
-    docs = load_from_folders(folders)
-    if not docs:
+    chunks, reused, rechunked = chunks_for(folders)
+    if not chunks:
         sys.exit(f"no notes found in {', '.join(map(repr, folders))}")
-    index = build_retriever(retriever, chunk_documents(docs))
+    log.info("chunks: %d files reused, %d re-chunked", reused, rechunked)
+    index = build_retriever(retriever, chunks)
     save_cache(folders, index, retriever)
     return index
 
