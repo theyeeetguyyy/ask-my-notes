@@ -22,3 +22,12 @@ def read_entries(path: str = CHUNK_CACHE_FILE) -> Dict[str, dict]:
         return {}
     files = data.get("files")
     return files if isinstance(files, dict) else {}
+
+
+def write_entries(entries: Dict[str, dict], path: str = CHUNK_CACHE_FILE) -> None:
+    data = {"version": CHUNK_CACHE_VERSION, "files": entries}
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+    except OSError:
+        pass  # only an optimisation

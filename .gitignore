@@ -3,3 +3,4 @@ __pycache__/
 .index_cache.json
 .venv/
 .answer_cache.json
+.chunk_cache.json
