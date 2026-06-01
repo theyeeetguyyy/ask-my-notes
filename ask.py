@@ -212,6 +212,16 @@ def cmd_chat(args):
         print()
 
 
+def positive_int(text: str) -> int:
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a number") from None
+    if value < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return value
+
+
 def main() -> None:
     settings = resolve(load_config())
     parser = argparse.ArgumentParser(description="Ask questions about your notes.")
@@ -229,13 +239,13 @@ def main() -> None:
 
     p = sub.add_parser("search", help="show the best matching passages")
     p.add_argument("query")
-    p.add_argument("-k", "--top-k", dest="k", type=int, default=settings["k"],
+    p.add_argument("-k", "--top-k", dest="k", type=positive_int, default=settings["k"],
                    help="number of passages")
     p.set_defaults(func=cmd_search)
 
     a = sub.add_parser("ask", help="answer a question using the notes")
     a.add_argument("question")
-    a.add_argument("-k", "--top-k", dest="k", type=int, default=settings["k"],
+    a.add_argument("-k", "--top-k", dest="k", type=positive_int, default=settings["k"],
                    help="number of passages")
     a.add_argument("--stream", action="store_true",
                    help="print the answer as it is generated")
@@ -250,7 +260,7 @@ def main() -> None:
     ca.set_defaults(func=cmd_cache)
 
     c = sub.add_parser("chat", help="interactive question loop")
-    c.add_argument("-k", "--top-k", dest="k", type=int, default=settings["k"],
+    c.add_argument("-k", "--top-k", dest="k", type=positive_int, default=settings["k"],
                    help="number of passages")
     c.add_argument("--stream", action="store_true",
                    help="print answers as they are generated")
