@@ -57,3 +57,17 @@ def save_cache(folder: Union[str, Sequence[str]], index, retriever: str = DEFAUL
             json.dump(data, f)
     except OSError:
         pass  # caching is only an optimisation
+
+
+def clear_caches(extra_paths=()) -> list:
+    """Delete the index, chunk and answer caches; return the files removed."""
+    from .answers import ANSWER_CACHE_FILE
+    from .chunkcache import CHUNK_CACHE_FILE
+    removed = []
+    for path in (CACHE_FILE, CHUNK_CACHE_FILE, ANSWER_CACHE_FILE, *extra_paths):
+        try:
+            os.remove(path)
+        except FileNotFoundError:
+            continue
+        removed.append(path)
+    return removed
