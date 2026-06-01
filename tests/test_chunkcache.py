@@ -60,6 +60,13 @@ class ChunkCacheTests(unittest.TestCase):
         chunks, reused, _ = chunks_for([self.notes], self.cache)
         self.assertEqual((len(chunks), reused), (1, 0))
 
+    def test_changed_chunk_params_invalidate(self):
+        from rag import chunkcache
+        write(self.notes, "a.md", "alpha")
+        chunks_for([self.notes], self.cache)
+        entries = chunkcache.read_entries(self.cache, params=(50, 10))
+        self.assertEqual(entries, {})
+
 
 if __name__ == "__main__":
     unittest.main()

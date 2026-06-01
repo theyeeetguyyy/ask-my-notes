@@ -9,11 +9,10 @@ from .loader import note_paths, read_document
 
 CHUNK_CACHE_FILE = ".chunk_cache.json"
 CHUNK_CACHE_VERSION = 1
+SIZE, OVERLAP = 120, 30  # same defaults as chunk_documents
 
-# TODO: store the chunk size/overlap too, otherwise changing them goes unnoticed
 
-
-def read_entries(path: str = CHUNK_CACHE_FILE) -> Dict[str, dict]:
+def read_entries(path: str = CHUNK_CACHE_FILE, params=None) -> Dict[str, dict]:
     """Return {doc path: {"mtime": float, "chunks": [dict, ...]}}."""
     try:
         with open(path, "r", encoding="utf-8") as f:
@@ -22,12 +21,16 @@ def read_entries(path: str = CHUNK_CACHE_FILE) -> Dict[str, dict]:
         return {}
     if not isinstance(data, dict) or data.get("version") != CHUNK_CACHE_VERSION:
         return {}
+    if data.get("params") != list(params or (SIZE, OVERLAP)):
+        return {}
     files = data.get("files")
     return files if isinstance(files, dict) else {}
 
 
-def write_entries(entries: Dict[str, dict], path: str = CHUNK_CACHE_FILE) -> None:
-    data = {"version": CHUNK_CACHE_VERSION, "files": entries}
+def write_entries(entries: Dict[str, dict], path: str = CHUNK_CACHE_FILE,
+                  params=None) -> None:
+    data = {"version": CHUNK_CACHE_VERSION, "params": list(params or (SIZE, OVERLAP)),
+            "files": entries}
     try:
         with open(path, "w", encoding="utf-8") as f:
             json.dump(data, f)
