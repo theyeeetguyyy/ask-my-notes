@@ -7,7 +7,7 @@ import os
 import sys
 
 from rag.answers import answer_key, get_answer, put_answer
-from rag.cache import load_cached, save_cache
+from rag.cache import clear_caches, load_cached, save_cache
 from rag.chat import ChatSession
 from rag.chunkcache import chunks_for
 from rag.config import load_config, resolve
@@ -120,6 +120,14 @@ def cmd_stats(args):
         return
     for key, value in info.items():
         print(f"{key.replace('_', ' '):>22}: {value}")
+
+
+def cmd_cache(args):
+    removed = clear_caches()
+    if not removed:
+        print("nothing to clear")
+    for path in removed:
+        print(f"removed {path}")
 
 
 def print_sources(results):
@@ -235,6 +243,9 @@ def main() -> None:
 
     st = sub.add_parser("stats", help="show index statistics")
     st.set_defaults(func=cmd_stats)
+
+    ca = sub.add_parser("clear-cache", help="delete the index and answer caches")
+    ca.set_defaults(func=cmd_cache)
 
     c = sub.add_parser("chat", help="interactive question loop")
     c.add_argument("-k", type=int, default=settings["k"])
