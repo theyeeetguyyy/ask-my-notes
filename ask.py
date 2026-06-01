@@ -229,12 +229,14 @@ def main() -> None:
 
     p = sub.add_parser("search", help="show the best matching passages")
     p.add_argument("query")
-    p.add_argument("-k", type=int, default=settings["k"])
+    p.add_argument("-k", "--top-k", dest="k", type=int, default=settings["k"],
+                   help="number of passages")
     p.set_defaults(func=cmd_search)
 
     a = sub.add_parser("ask", help="answer a question using the notes")
     a.add_argument("question")
-    a.add_argument("-k", type=int, default=settings["k"])
+    a.add_argument("-k", "--top-k", dest="k", type=int, default=settings["k"],
+                   help="number of passages")
     a.add_argument("--stream", action="store_true",
                    help="print the answer as it is generated")
     a.add_argument("--no-cache", action="store_true",
@@ -248,7 +250,8 @@ def main() -> None:
     ca.set_defaults(func=cmd_cache)
 
     c = sub.add_parser("chat", help="interactive question loop")
-    c.add_argument("-k", type=int, default=settings["k"])
+    c.add_argument("-k", "--top-k", dest="k", type=int, default=settings["k"],
+                   help="number of passages")
     c.add_argument("--stream", action="store_true",
                    help="print answers as they are generated")
     c.add_argument("--memory", type=int, default=settings["memory"], metavar="N",
