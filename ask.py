@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import sys
+import time
 
 from rag.answers import answer_key, get_answer, put_answer
 from rag.cache import clear_caches, load_cached, save_cache
@@ -26,6 +27,7 @@ def build_index(folders, retriever: str = DEFAULT_RETRIEVER):
         folders = [folders]
     cached = load_cached(folders, retriever)
     if cached:
+        log.info("index cache hit (%s, %d chunks)", retriever, len(cached.chunks))
         return cached
     chunks, reused, rechunked = chunks_for(folders)
     if not chunks:
@@ -38,7 +40,7 @@ def build_index(folders, retriever: str = DEFAULT_RETRIEVER):
 
 def cmd_search(args):
     index = build_index(args.notes, args.retriever)
-    results = index.search(args.query, k=args.k)
+    results = timed_search(index, args.query, args.k)
     if args.json:
         print(json.dumps(results_as_dicts(results), indent=2))
         return
@@ -46,6 +48,14 @@ def cmd_search(args):
         print("no matches")
         return
     print_passages(results)
+
+
+def timed_search(index, query, k):
+    start = time.perf_counter()
+    results = index.search(query, k=k)
+    log.info("search: %d hits in %.1f ms", len(results),
+             (time.perf_counter() - start) * 1000)
+    return results
 
 
 def results_as_dicts(results):
@@ -138,7 +148,7 @@ def print_sources(results):
 
 def cmd_ask(args):
     index = build_index(args.notes, args.retriever)
-    results = index.search(args.question, k=args.k)
+    results = timed_search(index, args.question, args.k)
     if not results:
         if args.json:
             print(json.dumps({"question": args.question, "answer": None, "sources": []}))
