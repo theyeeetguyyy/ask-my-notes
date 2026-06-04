@@ -235,6 +235,8 @@ def main() -> None:
                         help="extra stopwords, one per line")
     parser.add_argument("--json", action="store_true",
                         help="machine-readable output (search and ask)")
+    parser.add_argument("-v", "--verbose", action="store_true",
+                        help="log what the tool is doing to stderr")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("search", help="show the best matching passages")
@@ -270,7 +272,8 @@ def main() -> None:
 
     args = parser.parse_args()
     args.notes = args.notes or settings["notes"]
-    logging.basicConfig(level=logging.WARNING, format="%(message)s")
+    logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING,
+                        format="%(message)s")
     if args.stopwords:
         try:
             set_stopwords(read_stopword_file(args.stopwords))
