@@ -1,0 +1,17 @@
+Weekly sync, March
+
+Attendees: me, Priya, Tomas
+
+Decisions
+- Ship the billing export before the end of the month.
+- Tomas takes over the on-call rotation from April.
+- We stop supporting Internet Explorer in the dashboard. Nobody objected.
+
+Action items
+- Priya: write the migration plan for the orders table by Friday.
+- Me: ask finance which currencies the export needs.
+- Tomas: set up the pager alerts for the queue depth.
+
+Parking lot
+Should we move the staging database to a bigger instance? Cost is about 40 euros
+a month more. Revisit next week.
