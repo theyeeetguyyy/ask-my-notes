@@ -1,0 +1,20 @@
+{"question": "how do I undo the last git commit but keep my changes", "source": "git-basics.md"}
+{"question": "which status code means I am being rate limited", "source": "http-status-codes.md"}
+{"question": "how should I salt the water for pasta", "source": "cooking-pasta.md"}
+{"question": "what does docker system prune delete", "source": "docker-basics.md"}
+{"question": "generate an ed25519 ssh key", "source": "ssh-tips.md"}
+{"question": "how do I detach from a tmux session", "source": "tmux-cheatsheet.html"}
+{"question": "when should I stop drinking coffee for better sleep", "source": "sleep-habits.txt"}
+{"question": "why does a mutable default argument cause bugs", "source": "python-tips.md"}
+{"question": "make a regex quantifier match as little as possible", "source": "regex-cheatsheet.md"}
+{"question": "what is a CrashLoopBackOff and how do I debug it", "source": "kubernetes-basics.md"}
+{"question": "replace text in vim and confirm each change", "source": "vim-cheatsheet.md"}
+{"question": "left join turned into an inner join by WHERE clause", "source": "sql-joins.md"}
+{"question": "what does chmod 754 mean", "source": "linux-permissions.md"}
+{"question": "who takes over on-call from April", "source": "meeting-2024-03.txt"}
+{"question": "make a bash script exit on the first error", "source": "bash-scripting.md"}
+{"question": "center a div horizontally and vertically with flexbox", "source": "css-flexbox.html"}
+{"question": "what book am I currently reading", "source": "reading-list.txt"}
+{"question": "how to expose a container port on the host", "source": "docker-basics.md"}
+{"question": "copy my public key to a server", "source": "ssh-tips.md"}
+{"question": "delete a temp directory when the script fails", "source": "bash-scripting.md"}
