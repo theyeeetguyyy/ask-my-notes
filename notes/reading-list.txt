@@ -1,0 +1,13 @@
+Reading list
+
+Currently reading: Designing Data-Intensive Applications. Chapter 5 on
+replication is the one I keep coming back to.
+
+Next up
+- The Pragmatic Programmer
+- A Philosophy of Software Design (recommended by Priya)
+- Four Thousand Weeks
+
+Finished this year
+- Staff Engineer, liked the section on writing things down.
+- The Phoenix Project, fine but a bit preachy.
