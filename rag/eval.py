@@ -41,6 +41,16 @@ def score(index, questions: List[dict], ks: Tuple[int, ...] = (1, 3, 5)) -> Dict
     return out
 
 
+def misses(index, questions: List[dict], k: int = 3) -> List[dict]:
+    """Questions whose expected source is not in the top k."""
+    out = []
+    for q in questions:
+        rank = first_rank(index.search(q["question"], k=k), q["source"])
+        if not rank:
+            out.append(q)
+    return out
+
+
 def format_table(rows: Dict[str, Dict[str, float]]) -> str:
     """rows maps retriever name -> score dict."""
     if not rows:
@@ -62,12 +72,20 @@ def main(argv=None) -> None:
     parser.add_argument("--notes", action="append", default=None)
     parser.add_argument("--questions", default=QUESTIONS_FILE)
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--misses", action="store_true",
+                        help="list questions the retriever got wrong at k=3")
     args = parser.parse_args(argv)
 
     questions = load_questions(args.questions)
     rows = {}
     for name in sorted(RETRIEVERS):
         rows[name] = score(build_index(args.notes or ["notes"], name), questions)
+    if args.misses:
+        for name in sorted(RETRIEVERS):
+            index = build_index(args.notes or ["notes"], name)
+            for q in misses(index, questions):
+                print(f"{name}: {q['question']!r} (wanted {q['source']})")
+        return
     if args.json:
         print(json.dumps(rows, indent=2))
     else:
