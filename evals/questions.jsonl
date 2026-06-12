@@ -18,3 +18,11 @@
 {"question": "how to expose a container port on the host", "source": "docker-basics.md"}
 {"question": "copy my public key to a server", "source": "ssh-tips.md"}
 {"question": "delete a temp directory when the script fails", "source": "bash-scripting.md"}
+{"question": "my pod keeps restarting", "source": "kubernetes-basics.md"}
+{"question": "how late is too late for an afternoon coffee", "source": "sleep-habits.txt"}
+{"question": "why is my page not loading from the container", "source": "docker-basics.md"}
+{"question": "go back to the previous deployment revision", "source": "kubernetes-basics.md"}
+{"question": "customers who never placed an order", "source": "sql-joins.md"}
+{"question": "who owns the migration plan for orders", "source": "meeting-2024-03.txt"}
+{"question": "run a script I just downloaded", "source": "linux-permissions.md"}
+{"question": "what to do when sauce wont stick to noodles", "source": "cooking-pasta.md"}
