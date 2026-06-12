@@ -50,3 +50,30 @@ def format_table(rows: Dict[str, Dict[str, float]]) -> str:
     for name, scores in rows.items():
         lines.append(f"{name:<10}" + "".join(f"{scores[c]:>9.3f}" for c in columns))
     return "\n".join(lines)
+
+
+def main(argv=None) -> None:
+    import argparse
+    from ask import build_index  # reuse the cache-aware loader
+    from .retrievers import RETRIEVERS
+
+    parser = argparse.ArgumentParser(prog="python -m rag.eval",
+                                     description="hit@k / MRR for each retriever")
+    parser.add_argument("--notes", action="append", default=None)
+    parser.add_argument("--questions", default=QUESTIONS_FILE)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+
+    questions = load_questions(args.questions)
+    rows = {}
+    for name in sorted(RETRIEVERS):
+        rows[name] = score(build_index(args.notes or ["notes"], name), questions)
+    if args.json:
+        print(json.dumps(rows, indent=2))
+    else:
+        print(f"{len(questions)} questions")
+        print(format_table(rows))
+
+
+if __name__ == "__main__":
+    main()
