@@ -39,3 +39,14 @@ def score(index, questions: List[dict], ks: Tuple[int, ...] = (1, 3, 5)) -> Dict
     out = {f"hit@{k}": sum(1 for r in ranks if 0 < r <= k) / n for k in ks}
     out["mrr"] = sum(1 / r for r in ranks if r) / n
     return out
+
+
+def format_table(rows: Dict[str, Dict[str, float]]) -> str:
+    """rows maps retriever name -> score dict."""
+    if not rows:
+        return ""
+    columns = list(next(iter(rows.values())))
+    lines = [f"{'retriever':<10}" + "".join(f"{c:>9}" for c in columns)]
+    for name, scores in rows.items():
+        lines.append(f"{name:<10}" + "".join(f"{scores[c]:>9.3f}" for c in columns))
+    return "\n".join(lines)
