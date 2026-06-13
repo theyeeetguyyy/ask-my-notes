@@ -2,6 +2,9 @@
 import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
+
+from .output import results_as_dicts
 
 PAGE = os.path.join(os.path.dirname(__file__), "web", "index.html")
 
@@ -14,10 +17,20 @@ def read_page() -> bytes:
 def make_handler(index):
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
-            if self.path == "/":
+            url = urlparse(self.path)
+            if url.path == "/":
                 self._send(200, read_page(), "text/html; charset=utf-8")
+            elif url.path == "/api/search":
+                params = parse_qs(url.query)
+                query = params.get("q", [""])[0]
+                k = int(params.get("k", ["4"])[0])
+                self._json(200, results_as_dicts(index.search(query, k=k)))
             else:
                 self._send(404, b"not found", "text/plain")
+
+        def _json(self, status, payload):
+            body = json.dumps(payload).encode("utf-8")
+            self._send(status, body, "application/json")
 
         def _send(self, status, body, content_type):
             self.send_response(status)
