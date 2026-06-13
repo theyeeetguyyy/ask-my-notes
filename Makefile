@@ -1,9 +1,12 @@
 PYTHON ?= python
 
-.PHONY: test lint clean
+.PHONY: test lint eval clean
 
 test:
 	$(PYTHON) -m unittest discover -s tests
+
+eval:
+	$(PYTHON) -m rag.eval
 
 # poor man's lint: make sure everything at least compiles
 lint:
