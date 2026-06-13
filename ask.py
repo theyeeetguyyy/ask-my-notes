@@ -15,7 +15,7 @@ from rag.config import load_config, resolve
 from rag.citations import invalid_citations
 from rag.retrievers import DEFAULT_RETRIEVER, RETRIEVERS, build_retriever
 from rag.llm import DEFAULT_MODEL, LLMError, complete, have_api_key, stream_complete
-from rag.output import format_passages, location, paint
+from rag.output import format_passages, location, paint, results_as_dicts
 from rag.prompt import SYSTEM, build_user_prompt
 from rag.text import read_stopword_file, set_stopwords
 
@@ -56,14 +56,6 @@ def timed_search(index, query, k):
     log.info("search: %d hits in %.1f ms", len(results),
              (time.perf_counter() - start) * 1000)
     return results
-
-
-def results_as_dicts(results):
-    return [
-        {"score": round(score, 4), "source": c.source, "heading": c.heading,
-         "chunk": c.id, "text": c.text}
-        for score, c in results
-    ]
 
 
 def print_passages(results):

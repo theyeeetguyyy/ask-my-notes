@@ -35,3 +35,11 @@ def format_passages(results: List[Tuple[float, Chunk]], color: bool = None) -> s
         head = f"{paint(f'[{score:.3f}]', 'yellow', color)} {paint(location(chunk), 'cyan', color)}"
         blocks.append(f"{head} (chunk {chunk.id})\n{chunk.text}\n")
     return "\n".join(blocks)
+
+
+def results_as_dicts(results):
+    return [
+        {"score": round(score, 4), "source": c.source, "heading": c.heading,
+         "chunk": c.id, "text": c.text}
+        for score, c in results
+    ]
