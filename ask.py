@@ -16,6 +16,7 @@ from rag.citations import invalid_citations
 from rag.retrievers import DEFAULT_RETRIEVER, RETRIEVERS, build_retriever
 from rag.llm import DEFAULT_MODEL, LLMError, complete, have_api_key, stream_complete
 from rag.output import format_passages, location, paint, results_as_dicts
+from rag.stats import index_stats
 from rag.prompt import SYSTEM, build_user_prompt
 from rag.text import read_stopword_file, set_stopwords
 
@@ -106,16 +107,10 @@ def stream_answer(question, results, use_cache=True, history=None):
 
 def cmd_stats(args):
     index = build_index(args.notes, args.retriever)
-    chunks = index.chunks
-    sources = {c.source for c in chunks}
-    words = [len(c.text.split()) for c in chunks]
     info = {
         "notes_folders": ", ".join(args.notes),
         "retriever": args.retriever,
-        "files": len(sources),
-        "chunks": len(chunks),
-        "avg_words_per_chunk": round(sum(words) / len(words), 1),
-        "max_words_per_chunk": max(words),
+        **index_stats(index),
     }
     if args.json:
         print(json.dumps(info, indent=2))
