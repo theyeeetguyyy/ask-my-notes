@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 from .output import results_as_dicts
+from .stats import index_stats
 
 PAGE = os.path.join(os.path.dirname(__file__), "web", "index.html")
 
@@ -25,6 +26,8 @@ def make_handler(index):
                 query = params.get("q", [""])[0]
                 k = int(params.get("k", ["4"])[0])
                 self._json(200, results_as_dicts(index.search(query, k=k)))
+            elif url.path == "/api/stats":
+                self._json(200, index_stats(index))
             else:
                 self._send(404, b"not found", "text/plain")
 
