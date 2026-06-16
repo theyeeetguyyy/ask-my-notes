@@ -45,7 +45,7 @@ def make_handler(index, answer_fn=None):
             self._json(200, {"question": question, "answer": answer,
                              "sources": results_as_dicts(results)})
 
-        def _json, status, payload):
+        def _json(self, status, payload):
             body = json.dumps(payload).encode("utf-8")
             self._send(status, body, "application/json")
 
