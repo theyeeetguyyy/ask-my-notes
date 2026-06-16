@@ -15,7 +15,9 @@ def read_page() -> bytes:
         return f.read()
 
 
-def make_handler(index):
+def make_handler(index, answer_fn=None):
+    """answer_fn(question, results) returns the answer text; without it the
+    server only retrieves."""
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
             url = urlparse(self.path)
@@ -31,7 +33,19 @@ def make_handler(index):
             else:
                 self._send(404, b"not found", "text/plain")
 
-        def _json(self, status, payload):
+        def do_POST(self):
+            if urlparse(self.path).path != "/api/ask":
+                self._send(404, b"not found", "text/plain")
+                return
+            length = int(self.headers.get("Content-Length") or 0)
+            payload = json.loads(self.rfile.read(length) or b"{}")
+            question = payload.get("question", "")
+            results = index.search(question, k=int(payload.get("k", 4)))
+            answer = answer_fn(question, results) if (answer_fn and results) else None
+            self._json(200, {"question": question, "answer": answer,
+                             "sources": results_as_dicts(results)})
+
+        def _json, status, payload):
             body = json.dumps(payload).encode("utf-8")
             self._send(status, body, "application/json")
 
@@ -45,8 +59,8 @@ def make_handler(index):
     return Handler
 
 
-def serve(index, host="127.0.0.1", port=8000):
-    server = ThreadingHTTPServer((host, port), make_handler(index))
+def serve(index, host="127.0.0.1", port=8000, answer_fn=None):
+    server = ThreadingHTTPServer((host, port), make_handler(index, answer_fn))
     print(f"serving on http://{host}:{port}/  (ctrl-c to stop)")
     try:
         server.serve_forever()
