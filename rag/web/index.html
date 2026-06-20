@@ -11,5 +11,33 @@
   <button type="submit">Search</button>
 </form>
 <div id="out"></div>
+<script>
+const form = document.getElementById("form");
+const out = document.getElementById("out");
+
+function show(results) {
+  out.innerHTML = "";
+  if (!results.length) {
+    out.textContent = "no matches";
+    return;
+  }
+  for (const r of results) {
+    const div = document.createElement("div");
+    const title = document.createElement("b");
+    title.textContent = r.source + (r.heading ? " > " + r.heading : "");
+    const body = document.createElement("p");
+    body.textContent = r.text;
+    div.append(title, body);
+    out.append(div);
+  }
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const q = document.getElementById("q").value;
+  const res = await fetch("/api/search?q=" + encodeURIComponent(q));
+  show(await res.json());
+});
+</script>
 </body>
 </html>
