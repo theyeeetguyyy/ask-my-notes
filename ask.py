@@ -16,6 +16,7 @@ from rag.citations import invalid_citations
 from rag.retrievers import DEFAULT_RETRIEVER, RETRIEVERS, build_retriever
 from rag.llm import DEFAULT_MODEL, LLMError, complete, have_api_key, stream_complete
 from rag.output import format_passages, location, paint, results_as_dicts
+from rag.server import serve
 from rag.stats import index_stats
 from rag.prompt import SYSTEM, build_user_prompt
 from rag.text import read_stopword_file, set_stopwords
@@ -170,6 +171,16 @@ def cmd_ask(args):
         print(f"  [{n}] {paint(location(chunk), 'cyan')}")
 
 
+def cmd_serve(args):
+    index = build_index(args.notes, args.retriever)
+    answer_fn = None
+    if have_api_key():
+        answer_fn = lambda question, results: answer_for(question, results)
+    else:
+        print("(ANTHROPIC_API_KEY not set, the page will only show passages)")
+    serve(index, args.host, args.port, answer_fn)
+
+
 def cmd_chat(args):
     index = build_index(args.notes, args.retriever)
     session = ChatSession(args.memory)
@@ -257,6 +268,11 @@ def main() -> None:
 
     ca = sub.add_parser("clear-cache", help="delete the index and answer caches")
     ca.set_defaults(func=cmd_cache)
+
+    sv = sub.add_parser("serve", help="small web UI on localhost")
+    sv.add_argument("--host", default="127.0.0.1")
+    sv.add_argument("--port", type=int, default=8000)
+    sv.set_defaults(func=cmd_serve)
 
     c = sub.add_parser("chat", help="interactive question loop")
     c.add_argument("-k", "--top-k", dest="k", type=positive_int, default=settings["k"],
