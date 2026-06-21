@@ -9,6 +9,7 @@
 <form id="form">
   <input id="q" type="text" placeholder="Ask something about your notes" size="50" autofocus>
   <button type="submit">Search</button>
+  <button type="button" id="askbtn">Ask</button>
 </form>
 <div id="out"></div>
 <script>
@@ -37,6 +38,23 @@ form.addEventListener("submit", async (e) => {
   const q = document.getElementById("q").value;
   const res = await fetch("/api/search?q=" + encodeURIComponent(q));
   show(await res.json());
+});
+
+document.getElementById("askbtn").addEventListener("click", async () => {
+  const question = document.getElementById("q").value;
+  out.textContent = "thinking...";
+  const res = await fetch("/api/ask", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({question}),
+  });
+  const data = await res.json();
+  show(data.sources);
+  if (data.answer) {
+    const p = document.createElement("p");
+    p.textContent = data.answer;
+    out.prepend(p);
+  }
 });
 </script>
 </body>
