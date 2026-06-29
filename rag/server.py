@@ -1,5 +1,6 @@
 """A tiny web UI: one html page plus a few JSON endpoints (http.server)."""
 import json
+import logging
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
@@ -8,6 +9,7 @@ from .llm import LLMError
 from .output import results_as_dicts
 from .stats import index_stats
 
+log = logging.getLogger(__name__)
 PAGE = os.path.join(os.path.dirname(__file__), "web", "index.html")
 
 
@@ -75,6 +77,9 @@ def make_handler(index, answer_fn=None):
         def _json(self, status, payload):
             body = json.dumps(payload).encode("utf-8")
             self._send(status, body, "application/json")
+
+        def log_message(self, fmt, *args):
+            log.info("%s - %s", self.address_string(), fmt % args)
 
         def _send(self, status, body, content_type):
             self.send_response(status)
