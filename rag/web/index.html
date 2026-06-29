@@ -44,6 +44,10 @@ form.addEventListener("submit", async (e) => {
   e.preventDefault();
   const q = document.getElementById("q").value;
   const res = await fetch("/api/search?q=" + encodeURIComponent(q));
+  if (!res.ok) {
+    out.textContent = "error: " + (await res.json()).error;
+    return;
+  }
   show(await res.json());
 });
 
@@ -56,6 +60,10 @@ document.getElementById("askbtn").addEventListener("click", async () => {
     body: JSON.stringify({question}),
   });
   const data = await res.json();
+  if (!res.ok) {
+    out.textContent = "error: " + data.error;
+    return;
+  }
   show(data.sources);
   if (data.answer) {
     const p = document.createElement("p");
