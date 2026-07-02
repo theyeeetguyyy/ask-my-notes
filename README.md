@@ -36,7 +36,11 @@ python ask.py --retriever tfidf search "429"         # bm25 (default), tfidf or 
 python ask.py --json search "tmux"                  # machine-readable output
 python ask.py stats                                 # index statistics
 python ask.py --notes ~/my-notes ask "what did I write about sleep?"
-python ask.py ask "pasta tips" -k 6                 # use 6 passages
+python ask.py ask "pasta tips" -k 6                 # use 6 passages (also --top-k)
+python ask.py ask --stream "how do I rebase?"       # print the answer as it arrives
+python ask.py ask --no-cache "pasta tips"           # skip the answer cache
+python ask.py -v search "tmux"                      # log cache hits and timings to stderr
+python ask.py clear-cache                           # delete index/answer caches
 ```
 
 Run the tests:
