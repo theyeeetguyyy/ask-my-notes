@@ -49,6 +49,30 @@ Run the tests:
 python -m unittest discover -s tests
 ```
 
+## Web UI
+
+```
+python ask.py serve            # http://127.0.0.1:8000/
+python ask.py serve --port 9000
+```
+
+One page with a search box. "Search" shows the matching passages, "Ask" also
+sends them to the model when `ANTHROPIC_API_KEY` is set. The JSON endpoints are
+`GET /api/search?q=...&k=4`, `GET /api/stats` and `POST /api/ask` with
+`{"question": "..."}`. It binds to localhost only unless you pass `--host`.
+
+## Evaluating retrieval
+
+`evals/questions.jsonl` has questions and the note that should answer each:
+
+```
+python -m rag.eval             # hit@1/3/5 and MRR for tfidf, bm25 and hybrid
+python -m rag.eval --misses    # which questions each retriever got wrong
+```
+
+Add your own lines when you add notes, it is the quickest way to notice that a
+tokenizer change made something worse.
+
 ## Configuration
 
 Put an `ask.toml` next to where you run the tool (see `ask.toml.example`):
