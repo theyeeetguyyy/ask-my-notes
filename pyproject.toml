@@ -16,3 +16,6 @@ ask-my-notes = "ask:main"
 [tool.setuptools]
 py-modules = ["ask"]
 packages = ["rag"]
+
+[tool.setuptools.package-data]
+rag = ["web/*.html"]
