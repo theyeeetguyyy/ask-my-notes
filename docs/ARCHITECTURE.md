@@ -38,8 +38,25 @@ chunking changes.
 `rag/chat.py` holds `ChatSession`: the last N question/answer turns (sent as
 earlier messages) plus the last retrieved passages for `/sources`.
 
-## Not done yet
+## Chunk cache
 
-- streaming answers, answer cache, incremental index updates
-- ask.toml config, multiple note folders
-- eval script and web UI
+`rag/chunkcache.py` keeps `{path: {mtime, chunks}}` in `.chunk_cache.json`. When
+the index cache is stale only files whose mtime moved are read and chunked
+again; the retriever itself is rebuilt from the full chunk list (cheap compared
+to reading and splitting files). Changing chunk size or overlap invalidates it.
+
+## Streaming
+
+`rag/llm.py:stream_complete` sends `"stream": true` and feeds the response to
+`rag/sse.py`, which yields text deltas. Retries only apply while connecting.
+
+## Web UI
+
+`rag/server.py` is a `ThreadingHTTPServer` with `GET /`, `/api/search`,
+`/api/stats` and `POST /api/ask`. The page in `rag/web/index.html` is plain
+html and fetch, no build step.
+
+## Eval
+
+`rag/eval.py` reads `evals/questions.jsonl`, searches each question and reports
+hit@k (expected source in the top k) and MRR per retriever.
