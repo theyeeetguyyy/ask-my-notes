@@ -19,6 +19,17 @@ class TokenizeTests(unittest.TestCase):
         self.assertEqual(tokenize("The Quick fox"), ["quick", "fox"])
 
 
+class UnicodeTests(unittest.TestCase):
+    def test_accented_words_survive(self):
+        self.assertEqual(tokenize("Café crème"), ["café", "crème"])
+
+    def test_cjk_run_is_one_token(self):
+        self.assertEqual(tokenize("東京 tower"), ["東京", "tower"])
+
+    def test_underscore_splits(self):
+        self.assertEqual(tokenize("snake_case"), ["snake", "case"])
+
+
 class StopwordTests(unittest.TestCase):
     def tearDown(self):
         set_stopwords()  # back to defaults
