@@ -13,7 +13,7 @@ what when where which who why will with you your do does did can should
 
 _active = STOPWORDS
 
-_WORD = re.compile(r"[a-z0-9]+(?:'[a-z]+)?")
+_WORD = re.compile(r"[^\W_]+(?:'[^\W_]+)?")
 
 
 def read_stopword_file(path: str) -> List[str]:
