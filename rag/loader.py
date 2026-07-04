@@ -1,14 +1,18 @@
 """Find and read note files."""
 import fnmatch
+import logging
 import os
 from dataclasses import dataclass
 from typing import Dict, Iterator, List, Optional, Sequence
 
 from .htmltext import html_to_text
 
+log = logging.getLogger(__name__)
+
 EXTENSIONS = (".md", ".txt", ".html", ".htm")
 HTML_EXTENSIONS = (".html", ".htm")
 IGNORE_FILE = ".askignore"
+MAX_FILE_BYTES = 5 * 1024 * 1024  # a note this big is almost certainly not a note
 
 
 @dataclass
@@ -58,7 +62,10 @@ def iter_note_files(folder: str) -> Iterator[str]:
 
 
 def read_document(path: str, rel_path: str) -> Optional[Document]:
-    """Read one note file; None when it has no text."""
+    """Read one note file; None when it has no text or is far too big."""
+    if os.path.getsize(path) > MAX_FILE_BYTES:
+        log.warning("skipping %s: larger than %d MB", rel_path, MAX_FILE_BYTES >> 20)
+        return None
     with open(path, "r", encoding="utf-8", errors="ignore") as f:
         text = f.read()
     if path.lower().endswith(HTML_EXTENSIONS):
