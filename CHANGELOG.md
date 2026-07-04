@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Streaming answers (`--stream`, SSE parsed with urllib), retried on connect.
+- Answer cache (`.answer_cache.json`, `--no-cache`) and `clear-cache`.
+- `ask.toml` config, several notes folders, `ASK_NOTES` / `ASK_RETRIEVER` / `ASK_K`.
+- Incremental chunking: only changed files are re-chunked.
+- `--verbose`, `--top-k`.
+- `python -m rag.eval` with `evals/questions.jsonl`.
+- `ask.py serve`: small web UI and JSON endpoints.
+- More sample notes.
+
 ## 0.2.0
 
 - Markdown notes are chunked per heading; results show the heading path.
