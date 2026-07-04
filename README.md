@@ -16,7 +16,8 @@ Pure Python 3 standard library. No pip installs.
    Every chunk remembers its heading path (`Git basics > Undoing things`).
 3. **Index**: a hand-written TF-IDF index (smoothed idf, L2-normalised sparse
    vectors) is built. It is cached in `.index_cache.json` and rebuilt when any
-   note's modification time changes.
+   note's modification time changes. Chunks are cached per file in
+   `.chunk_cache.json`, so after an edit only that file is re-read and re-chunked.
 4. **Retrieve**: the query is vectorised the same way and chunks are ranked by
    cosine similarity (tfidf), Okapi BM25 (default), or a reciprocal-rank-fusion mix of both
    (`--retriever hybrid`).
@@ -120,7 +121,15 @@ rag/chat.py       chat memory and slash commands
 rag/citations.py  check [n] citations
 rag/output.py     colors and formatting
 docs/             architecture notes
-rag/llm.py        Claude API client (urllib)
+rag/llm.py        Claude API client (urllib, streaming)
+rag/sse.py        server-sent events parser
+rag/chunkcache.py per-file chunk cache
+rag/answers.py    answer cache
+rag/config.py     ask.toml and env settings
+rag/server.py     web UI (http.server) and rag/web/index.html
+rag/eval.py       hit@k / MRR scoring, python -m rag.eval
+rag/stats.py      index statistics
+evals/            eval questions
 notes/            sample notes
 tests/            unittest suite
 ```
