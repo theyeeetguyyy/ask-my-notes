@@ -43,5 +43,32 @@ class LoadTests(unittest.TestCase):
             self.assertIn("# Hi", docs[0].text)
 
 
+class EdgeCaseTests(unittest.TestCase):
+    def test_huge_file_skipped(self):
+        from unittest import mock
+        from rag import loader
+        with tempfile.TemporaryDirectory() as d:
+            write(d, "big.md", "word " * 100)
+            write(d, "small.md", "hello")
+            with mock.patch.object(loader, "MAX_FILE_BYTES", 50):
+                with self.assertLogs("rag.loader", level="WARNING"):
+                    docs = load_documents(d)
+        self.assertEqual([x.path for x in docs], ["small.md"])
+
+    def test_whitespace_only_note_skipped(self):
+        with tempfile.TemporaryDirectory() as d:
+            write(d, "blank.md", "  
+
+ 	
+")
+            self.assertEqual(load_documents(d), [])
+
+    def test_bad_utf8_does_not_crash(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "x.txt"), "wb") as f:
+                f.write(b"café notes")
+            self.assertEqual(len(load_documents(d)), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
