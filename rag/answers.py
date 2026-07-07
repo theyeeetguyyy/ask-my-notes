@@ -3,6 +3,8 @@ import hashlib
 import json
 from typing import Dict, Optional
 
+from .fsutil import write_json_atomic
+
 ANSWER_CACHE_FILE = ".answer_cache.json"
 MAX_ENTRIES = 200
 
@@ -37,7 +39,6 @@ def put_answer(key: str, answer: str, path: str = ANSWER_CACHE_FILE) -> None:
     while len(data) > MAX_ENTRIES:
         data.pop(next(iter(data)))  # dicts keep insertion order: drop oldest
     try:
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(data, f)
+        write_json_atomic(path, data)
     except OSError:
         pass
