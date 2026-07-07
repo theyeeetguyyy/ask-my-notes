@@ -57,16 +57,13 @@ class EdgeCaseTests(unittest.TestCase):
 
     def test_whitespace_only_note_skipped(self):
         with tempfile.TemporaryDirectory() as d:
-            write(d, "blank.md", "  
-
- 	
-")
+            write(d, "blank.md", "  " + chr(10)*2 + " " + chr(9) + chr(10))
             self.assertEqual(load_documents(d), [])
 
     def test_bad_utf8_does_not_crash(self):
         with tempfile.TemporaryDirectory() as d:
             with open(os.path.join(d, "x.txt"), "wb") as f:
-                f.write(b"café notes")
+                f.write(bytes([0x63,0x61,0x66,0xe9]) + b" notes")
             self.assertEqual(len(load_documents(d)), 1)
 
 
