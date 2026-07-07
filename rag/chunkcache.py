@@ -5,6 +5,7 @@ from dataclasses import asdict
 from typing import Dict, List
 
 from .chunker import Chunk, chunk_documents
+from .fsutil import write_json_atomic
 from .loader import note_paths, read_document
 
 CHUNK_CACHE_FILE = ".chunk_cache.json"
@@ -32,8 +33,7 @@ def write_entries(entries: Dict[str, dict], path: str = CHUNK_CACHE_FILE,
     data = {"version": CHUNK_CACHE_VERSION, "params": list(params or (SIZE, OVERLAP)),
             "files": entries}
     try:
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(data, f)
+        write_json_atomic(path, data)
     except OSError:
         pass  # only an optimisation
 

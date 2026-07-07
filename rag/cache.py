@@ -3,6 +3,7 @@ import json
 import os
 from typing import Dict, List, Optional, Sequence, Union
 
+from .fsutil import write_json_atomic
 from .text import stopword_signature
 from .retrievers import DEFAULT_RETRIEVER, retriever_from_dict
 from .loader import note_paths
@@ -53,8 +54,7 @@ def save_cache(folder: Union[str, Sequence[str]], index, retriever: str = DEFAUL
         "index": index.to_dict(),
     }
     try:
-        with open(cache_path, "w", encoding="utf-8") as f:
-            json.dump(data, f)
+        write_json_atomic(cache_path, data)
     except OSError:
         pass  # caching is only an optimisation
 
