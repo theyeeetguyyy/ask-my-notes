@@ -27,6 +27,9 @@ log = logging.getLogger("ask")
 def build_index(folders, retriever: str = DEFAULT_RETRIEVER):
     if isinstance(folders, str):
         folders = [folders]
+    for folder in folders:
+        if not os.path.isdir(folder):
+            sys.exit(f"notes folder {folder!r} does not exist")
     cached = load_cached(folders, retriever)
     if cached:
         log.info("index cache hit (%s, %d chunks)", retriever, len(cached.chunks))
