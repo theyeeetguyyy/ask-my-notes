@@ -20,7 +20,7 @@ from rag.server import serve
 from rag.stats import index_stats
 from rag.prompt import SYSTEM, build_user_prompt
 from rag.text import read_stopword_file, set_stopwords
-
+__version__ = "0.3.0-dev"
 log = logging.getLogger("ask")
 
 
@@ -243,6 +243,7 @@ def main() -> None:
                         help="extra stopwords, one per line")
     parser.add_argument("--json", action="store_true",
                         help="machine-readable output (search and ask)")
+    parser.add_argument("--version", action="version", version=f"ask-my-notes {__version__}")
     parser.add_argument("-v", "--verbose", action="store_true",
                         help="log what the tool is doing to stderr")
     sub = parser.add_subparsers(dest="cmd", required=True)
