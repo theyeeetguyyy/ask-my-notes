@@ -82,7 +82,9 @@ def answer_for(question, results, use_cache=True):
     if use_cache:
         hit = get_answer(key)
         if hit is not None:
+            log.info("answer cache hit")
             return hit
+    log.info("asking the model (%d chars of prompt)", len(prompt))
     answer = complete(SYSTEM, prompt)
     if use_cache:
         put_answer(key, answer)
