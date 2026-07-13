@@ -42,5 +42,13 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(resolve({"k": 5}, env={"ASK_K": "many"})["k"], 5)
 
 
+class BadValueTests(unittest.TestCase):
+    def test_zero_k_falls_back(self):
+        self.assertEqual(resolve({"k": 0}, env={})["k"], 4)
+
+    def test_string_k_falls_back(self):
+        self.assertEqual(resolve({"k": "many"}, env={})["k"], 4)
+
+
 if __name__ == "__main__":
     unittest.main()

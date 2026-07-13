@@ -52,5 +52,7 @@ def resolve(config: Dict[str, Any], env=None) -> Dict[str, Any]:
             settings["k"] = int(env["ASK_K"])
         except ValueError:
             pass
+    if not isinstance(settings["k"], int) or settings["k"] < 1:
+        settings["k"] = 4  # ignore nonsense from the file
     settings["notes"] = [os.path.expanduser(p) for p in settings["notes"]]
     return settings
