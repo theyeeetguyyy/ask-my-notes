@@ -1,6 +1,5 @@
 """Terminal output helpers: colors and passage formatting."""
 import os
-import re
 import sys
 from typing import List, Tuple
 
@@ -28,14 +27,6 @@ def paint(text: str, style: str, enabled: bool = None) -> str:
 
 def location(chunk: Chunk) -> str:
     return chunk.source + (f" > {chunk.heading}" if chunk.heading else "")
-
-
-def highlight(text: str, terms, enabled: bool = None) -> str:
-    """Bold the query words inside a passage."""
-    for term in terms:
-        text = re.sub(f"(?i)\b({re.escape(term)})\b",
-                      lambda m: paint(m.group(1), "bold", enabled), text)
-    return text
 
 
 def format_passages(results: List[Tuple[float, Chunk]], color: bool = None) -> str:
