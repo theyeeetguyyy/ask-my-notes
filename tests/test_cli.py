@@ -1,0 +1,83 @@
+import contextlib
+import io
+import json
+import os
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+import ask
+
+
+def run(*argv):
+    out, err = io.StringIO(), io.StringIO()
+    code = 0
+    with mock.patch.object(sys, "argv", ["ask.py", *argv]), \
+            mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": ""}), \
+            contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        try:
+            ask.main()
+        except SystemExit as e:
+            code = e.code if isinstance(e.code, int) else 1
+            if isinstance(e.code, str):
+                err.write(e.code)
+    return code, out.getvalue(), err.getvalue()
+
+
+class CliTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.old = os.getcwd()
+        os.chdir(self.tmp.name)
+        os.mkdir("notes")
+        with open("notes/pasta.md", "w", encoding="utf-8") as f:
+            f.write("# Pasta\n\nBoil pasta in salted water.")
+        with open("notes/git.md", "w", encoding="utf-8") as f:
+            f.write("# Git\n\nUndo a commit with git reset.")
+
+    def tearDown(self):
+        os.chdir(self.old)
+        self.tmp.cleanup()
+
+    def test_search_json(self):
+        code, out, _ = run("--json", "search", "salted water")
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out)[0]["source"], "pasta.md")
+
+    def test_search_no_match(self):
+        _, out, _ = run("search", "zzzzqqqq")
+        self.assertIn("no matches", out)
+
+    def test_ask_without_key_shows_passages(self):
+        _, out, _ = run("ask", "how to undo a commit")
+        self.assertIn("ANTHROPIC_API_KEY not set", out)
+        self.assertIn("git.md", out)
+
+    def test_stats_json(self):
+        _, out, _ = run("--json", "stats")
+        self.assertEqual(json.loads(out)["files"], 2)
+
+    def test_second_run_uses_chunk_cache(self):
+        run("search", "pasta")
+        self.assertTrue(os.path.exists(".chunk_cache.json"))
+        self.assertTrue(os.path.exists(".index_cache.json"))
+
+    def test_clear_cache(self):
+        run("search", "pasta")
+        _, out, _ = run("clear-cache")
+        self.assertIn("removed .index_cache.json", out)
+        self.assertFalse(os.path.exists(".index_cache.json"))
+
+    def test_missing_folder(self):
+        code, _, err = run("--notes", "nowhere", "search", "x")
+        self.assertNotEqual(code, 0)
+        self.assertIn("does not exist", err)
+
+    def test_bad_k(self):
+        code, _, _ = run("search", "x", "-k", "0")
+        self.assertEqual(code, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
