@@ -39,5 +39,19 @@ class ChatTests(unittest.TestCase):
         self.assertIn("unknown", ChatSession().run_command("/wat"))
 
 
+class HistoryCommandTests(unittest.TestCase):
+    def test_empty(self):
+        self.assertIn("nothing", ChatSession(3).run_command("/history"))
+
+    def test_lists_questions_only(self):
+        s = ChatSession(3)
+        s.remember("first q", "first a")
+        s.remember("second q", "second a")
+        out = s.run_command("/history")
+        self.assertIn("1. first q", out)
+        self.assertIn("2. second q", out)
+        self.assertNotIn("first a", out)
+
+
 if __name__ == "__main__":
     unittest.main()
