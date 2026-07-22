@@ -57,6 +57,17 @@ class LoadTests(unittest.TestCase):
         self.assertGreater(len(load_questions()), 10)
 
 
+class SampleNotesTests(unittest.TestCase):
+    """Guards against a tokenizer or ranking change quietly hurting retrieval."""
+
+    def test_bm25_finds_expected_note_in_top_3(self):
+        from rag.chunker import chunk_documents
+        from rag.loader import load_documents
+        index = BM25Index(chunk_documents(load_documents("notes")))
+        out = score(index, load_questions(), ks=(3,))
+        self.assertGreaterEqual(out["hit@3"], 0.9)
+
+
 class TableTests(unittest.TestCase):
     def test_columns(self):
         text = format_table({"bm25": {"hit@1": 0.5, "mrr": 0.75}})
