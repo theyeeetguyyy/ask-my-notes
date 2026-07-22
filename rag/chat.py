@@ -7,6 +7,7 @@ from .output import location
 
 HELP = """commands:
   /sources   list the passages used for the last answer
+  /history   show the turns being remembered
   /clear     forget the conversation so far
   /help      show this help
   exit       leave (or an empty line)"""
@@ -49,4 +50,9 @@ class ChatSession:
                 f"[{n}] {location(chunk)}"
                 for n, (_, chunk) in enumerate(self.last_results, start=1)
             )
+        if cmd == "/history":
+            if not self.turns:
+                return "nothing remembered yet"
+            lines = [f"{n}. {q}" for n, (q, _) in enumerate(self.turns, start=1)]
+            return "\n".join(lines)
         return f"unknown command {cmd}, try /help"
