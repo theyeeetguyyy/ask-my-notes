@@ -1,0 +1,8 @@
+{"question": "my web page is unreachable even though the container is up", "source": "docker-basics.md"}
+{"question": "why does my app restart over and over in the cluster", "source": "kubernetes-basics.md"}
+{"question": "stop my remote session from timing out when idle", "source": "ssh-tips.md"}
+{"question": "tunnel to a database that only listens on the server", "source": "ssh-tips.md"}
+{"question": "how many hours of rest should an adult get", "source": "sleep-habits.txt"}
+{"question": "afternoon espresso keeps me awake", "source": "sleep-habits.txt"}
+{"question": "avoid reinstalling libraries on every image rebuild", "source": "docker-basics.md"}
+{"question": "quit the editor without keeping edits", "source": "vim-cheatsheet.md"}
