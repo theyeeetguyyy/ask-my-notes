@@ -6,3 +6,13 @@
 {"question": "afternoon espresso keeps me awake", "source": "sleep-habits.txt"}
 {"question": "avoid reinstalling libraries on every image rebuild", "source": "docker-basics.md"}
 {"question": "quit the editor without keeping edits", "source": "vim-cheatsheet.md"}
+{"question": "get rid of edits I have not committed in one file", "source": "git-basics.md"}
+{"question": "reverse a change that colleagues already pulled", "source": "git-basics.md"}
+{"question": "rows disappear after filtering on the second table in an outer join", "source": "sql-joins.md"}
+{"question": "script should abort if any step in a pipeline breaks", "source": "bash-scripting.md"}
+{"question": "make sure the scratch folder is deleted when the script dies", "source": "bash-scripting.md"}
+{"question": "can't open files in a folder although they are readable", "source": "linux-permissions.md"}
+{"question": "default access mode for freshly created files", "source": "linux-permissions.md"}
+{"question": "pattern that stops at the first match instead of eating everything", "source": "regex-cheatsheet.md"}
+{"question": "server is down temporarily, should I try again", "source": "http-status-codes.md"}
+{"question": "user is logged in but still cannot see the page", "source": "http-status-codes.md"}
