@@ -3,6 +3,7 @@ import json
 from typing import Dict, List, Tuple
 
 QUESTIONS_FILE = "evals/questions.jsonl"
+HARD_FILE = "evals/hard.jsonl"
 
 
 def load_questions(path: str = QUESTIONS_FILE) -> List[dict]:
@@ -71,12 +72,14 @@ def main(argv=None) -> None:
                                      description="hit@k / MRR for each retriever")
     parser.add_argument("--notes", action="append", default=None)
     parser.add_argument("--questions", default=QUESTIONS_FILE)
+    parser.add_argument("--hard", action="store_true",
+                        help="use the harder paraphrase set (evals/hard.jsonl)")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--misses", action="store_true",
                         help="list questions the retriever got wrong at k=3")
     args = parser.parse_args(argv)
 
-    questions = load_questions(args.questions)
+    questions = load_questions(HARD_FILE if args.hard else args.questions)
     rows = {}
     for name in sorted(RETRIEVERS):
         rows[name] = score(build_index(args.notes or ["notes"], name), questions)
