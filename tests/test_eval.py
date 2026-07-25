@@ -67,6 +67,14 @@ class SampleNotesTests(unittest.TestCase):
         out = score(index, load_questions(), ks=(3,))
         self.assertGreaterEqual(out["hit@3"], 0.9)
 
+    def test_hard_set_still_reaches_top_5(self):
+        from rag.chunker import chunk_documents
+        from rag.eval import HARD_FILE
+        from rag.loader import load_documents
+        index = BM25Index(chunk_documents(load_documents("notes")))
+        out = score(index, load_questions(HARD_FILE), ks=(5,))
+        self.assertGreaterEqual(out["hit@5"], 0.8)
+
 
 class TableTests(unittest.TestCase):
     def test_columns(self):
