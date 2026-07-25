@@ -20,16 +20,38 @@ def _parse_value(value: str):
 
 
 def split_frontmatter(text: str) -> Tuple[Dict[str, Union[str, List[str]]], str]:
-    """Return (meta, body). Without a header, meta is empty and body is text."""
-    lines = text.split("\n")
+    """Return (meta, body). Without a header, meta is empty and body is text.
+
+    Supports `key: value`, `key: [a, b]` and block lists:
+
+        tags:
+          - a
+          - b
+    """
+    lines = text.lstrip("﻿").split("\n")
     if not lines or lines[0].strip() != FENCE:
         return {}, text
     for end in range(1, len(lines)):
         if lines[end].strip() == FENCE:
-            meta = {}
-            for line in lines[1:end]:
-                if ":" in line:
-                    key, value = line.split(":", 1)
-                    meta[key.strip().lower()] = _parse_value(value)
-            return meta, "\n".join(lines[end + 1:])
+            return _parse_block(lines[1:end]), "\n".join(lines[end + 1:])
     return {}, text
+
+
+def _parse_block(lines: List[str]) -> Dict[str, Union[str, List[str]]]:
+    meta: Dict[str, Union[str, List[str]]] = {}
+    current = None
+    for raw in lines:
+        line = raw.rstrip()
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        stripped = line.strip()
+        if stripped.startswith("- ") and current is not None:
+            existing = meta[current]
+            if not isinstance(existing, list):
+                existing = meta[current] = [existing] if existing else []
+            existing.append(_unquote(stripped[2:].strip()))
+        elif ":" in line:
+            key, value = line.split(":", 1)
+            current = key.strip().lower()
+            meta[current] = _parse_value(value)
+    return meta
