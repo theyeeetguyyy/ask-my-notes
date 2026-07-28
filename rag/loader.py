@@ -2,15 +2,17 @@
 import fnmatch
 import logging
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Dict, Iterator, List, Optional, Sequence
 
+from .frontmatter import split_frontmatter
 from .htmltext import html_to_text
 
 log = logging.getLogger(__name__)
 
 EXTENSIONS = (".md", ".txt", ".html", ".htm")
 HTML_EXTENSIONS = (".html", ".htm")
+FRONTMATTER_EXTENSIONS = (".md", ".txt")
 IGNORE_FILE = ".askignore"
 MAX_FILE_BYTES = 5 * 1024 * 1024  # a note this big is almost certainly not a note
 
@@ -19,6 +21,7 @@ MAX_FILE_BYTES = 5 * 1024 * 1024  # a note this big is almost certainly not a no
 class Document:
     path: str
     text: str
+    meta: dict = field(default_factory=dict)
 
 
 def read_ignore_patterns(folder: str) -> List[str]:
@@ -70,9 +73,12 @@ def read_document(path: str, rel_path: str) -> Optional[Document]:
         text = f.read()
     if path.lower().endswith(HTML_EXTENSIONS):
         text = html_to_text(text)
+    meta = {}
+    if path.lower().endswith(FRONTMATTER_EXTENSIONS):
+        meta, text = split_frontmatter(text)
     if not text.strip():
         return None
-    return Document(rel_path, text)
+    return Document(rel_path, text, meta)
 
 
 def load_documents(folder: str) -> List[Document]:
@@ -110,5 +116,5 @@ def load_from_folders(folders: Sequence[str]) -> List[Document]:
     for folder in folders:
         prefix = folder_label(folder)
         for doc in load_documents(folder):
-            docs.append(Document(f"{prefix}/{doc.path}", doc.text))
+            docs.append(Document(f"{prefix}/{doc.path}", doc.text, doc.meta))
     return docs
