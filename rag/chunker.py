@@ -66,7 +66,7 @@ def chunk_documents(docs, size: int = 120, overlap: int = 30) -> List[Chunk]:
         if doc.path.lower().endswith(HEADING_EXTENSIONS):
             sections = split_sections(doc.text)
         else:
-            sections = [("", doc.text)]
+            sections = [(str(doc.meta.get("title") or ""), doc.text)]
         i = 0
         for heading, body in sections:
             for piece in chunk_text(body, size, overlap):
