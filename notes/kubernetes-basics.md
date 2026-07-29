@@ -1,3 +1,6 @@
+---
+tags: [devops, containers]
+---
 # Kubernetes basics
 
 ## Objects I keep forgetting

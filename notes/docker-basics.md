@@ -1,3 +1,6 @@
+---
+tags: [devops, containers]
+---
 # Docker basics
 
 Containers package an app with its dependencies so it runs the same everywhere.

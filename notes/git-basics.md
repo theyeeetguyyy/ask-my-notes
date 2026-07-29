@@ -1,3 +1,6 @@
+---
+tags: [dev, vcs]
+---
 # Git basics
 
 The everyday loop is `git add`, `git commit`, `git push`. Check what changed with `git status` and `git diff` before committing.

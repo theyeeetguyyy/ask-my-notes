@@ -1,3 +1,6 @@
+---
+tags: [food]
+---
 # Cooking pasta
 
 Use a big pot with plenty of water. Salt it generously, it should taste like mild sea water. Do not add oil to the water.
