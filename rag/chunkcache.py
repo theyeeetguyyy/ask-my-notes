@@ -9,7 +9,7 @@ from .fsutil import write_json_atomic
 from .loader import note_paths, read_document
 
 CHUNK_CACHE_FILE = ".chunk_cache.json"
-CHUNK_CACHE_VERSION = 1
+CHUNK_CACHE_VERSION = 2
 SIZE, OVERLAP = 120, 30  # same defaults as chunk_documents
 
 

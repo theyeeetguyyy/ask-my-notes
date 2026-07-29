@@ -1,7 +1,8 @@
 """Split documents into overlapping word chunks."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import List
 
+from .frontmatter import tags_of
 from .sections import split_sections
 
 HEADING_EXTENSIONS = (".md", ".html", ".htm")
@@ -13,6 +14,7 @@ class Chunk:
     id: int
     text: str
     heading: str = ""
+    tags: List[str] = field(default_factory=list)
 
 
 def chunk_text(text: str, size: int = 120, overlap: int = 30) -> List[str]:
@@ -60,6 +62,7 @@ def chunk_documents(docs, size: int = 120, overlap: int = 30) -> List[Chunk]:
     """Turn Documents into Chunks."""
     out = []
     for doc in docs:
+        tags = tags_of(doc.meta)
         if doc.path.lower().endswith(HEADING_EXTENSIONS):
             sections = split_sections(doc.text)
         else:
@@ -67,6 +70,6 @@ def chunk_documents(docs, size: int = 120, overlap: int = 30) -> List[Chunk]:
         i = 0
         for heading, body in sections:
             for piece in chunk_text(body, size, overlap):
-                out.append(Chunk(doc.path, i, piece, heading))
+                out.append(Chunk(doc.path, i, piece, heading, tags))
                 i += 1
     return out

@@ -19,6 +19,15 @@ def _parse_value(value: str):
     return _unquote(value)
 
 
+def tags_of(meta: dict) -> List[str]:
+    """Lowercased tags from a `tags:` (or `tag:`) key; a plain string is
+    split on commas."""
+    raw = meta.get("tags", meta.get("tag", []))
+    if isinstance(raw, str):
+        raw = raw.split(",")
+    return [t.strip().lstrip("#").lower() for t in raw if t.strip()]
+
+
 def split_frontmatter(text: str) -> Tuple[Dict[str, Union[str, List[str]]], str]:
     """Return (meta, body). Without a header, meta is empty and body is text.
 

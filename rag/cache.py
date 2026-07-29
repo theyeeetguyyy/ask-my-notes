@@ -9,7 +9,7 @@ from .retrievers import DEFAULT_RETRIEVER, retriever_from_dict
 from .loader import note_paths
 
 CACHE_FILE = ".index_cache.json"
-CACHE_VERSION = 3  # bump when tokenizing/chunking changes
+CACHE_VERSION = 4  # bump when tokenizing/chunking changes
 
 
 def as_folders(folders: Union[str, Sequence[str]]) -> List[str]:
