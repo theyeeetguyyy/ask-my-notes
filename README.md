@@ -42,7 +42,27 @@ python ask.py ask --stream "how do I rebase?"       # print the answer as it arr
 python ask.py ask --no-cache "pasta tips"           # skip the answer cache
 python ask.py -v search "tmux"                      # log cache hits and timings to stderr
 python ask.py clear-cache                           # delete index/answer caches
+python ask.py --tag devops search "pods"            # only notes tagged devops
+python ask.py --since 7d search "meeting"           # only notes edited in the last week
+python ask.py tags                                  # list tags and how many notes use them
 ```
+
+### Frontmatter and tags
+
+A `.md` or `.txt` note can start with a small header between `---` lines:
+
+```
+---
+title: Sleep habits
+tags: [health, routine]
+---
+```
+
+`tags` may be `[a, b]`, `a, b` or a `- item` block list. The header is not
+indexed as text. `title` becomes the heading of notes that have none, and
+`--tag` (repeatable, matches any) keeps only notes carrying one of the tags.
+`--since` takes `12h`, `7d`, `2w` or `YYYY-MM-DD` and compares against the
+file's modification time.
 
 Run the tests:
 
