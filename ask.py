@@ -220,7 +220,7 @@ def cmd_chat(args):
         if output is not None:
             print(output + "\n")
             continue
-        results = index.search(question, k=args.k)
+        results = search_filtered(index, args, question)
         if not results:
             print("no matching notes found\n")
             continue
