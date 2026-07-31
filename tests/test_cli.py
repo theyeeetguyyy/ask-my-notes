@@ -63,6 +63,14 @@ class CliTests(unittest.TestCase):
         code, _, err = run("--since", "yesterday-ish", "search", "x")
         self.assertNotEqual(code, 0)
 
+    def test_tags_command(self):
+        _, out, _ = run("tags")
+        self.assertIn("no tags found", out)
+        with open("notes/tagged.md", "w", encoding="utf-8") as f:
+            f.write("---\ntags: kitchen, quick\n---\nsoup")
+        _, out, _ = run("--json", "tags")
+        self.assertEqual(json.loads(out), {"kitchen": 1, "quick": 1})
+
     def test_search_no_match(self):
         _, out, _ = run("search", "zzzzqqqq")
         self.assertIn("no matches", out)
