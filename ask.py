@@ -19,7 +19,7 @@ from rag.retrievers import DEFAULT_RETRIEVER, RETRIEVERS, build_retriever
 from rag.llm import DEFAULT_MODEL, LLMError, complete, have_api_key, stream_complete
 from rag.output import format_passages, location, paint, results_as_dicts
 from rag.server import serve
-from rag.stats import index_stats
+from rag.stats import index_stats, tag_counts
 from rag.prompt import SYSTEM, build_user_prompt
 from rag.text import read_stopword_file, set_stopwords
 __version__ = "0.3.0-dev"
@@ -141,6 +141,18 @@ def cmd_stats(args):
         return
     for key, value in info.items():
         print(f"{key.replace('_', ' '):>22}: {value}")
+
+
+def cmd_tags(args):
+    index = build_index(args.notes, args.retriever)
+    counts = tag_counts(index)
+    if args.json:
+        print(json.dumps(counts, indent=2))
+        return
+    if not counts:
+        print("no tags found (add a `tags: [a, b]` header to a note)")
+    for tag, n in counts.items():
+        print(f"{n:>3}  {tag}")
 
 
 def cmd_cache(args):
@@ -300,6 +312,9 @@ def main() -> None:
 
     st = sub.add_parser("stats", help="show index statistics")
     st.set_defaults(func=cmd_stats)
+
+    tg = sub.add_parser("tags", help="list frontmatter tags and note counts")
+    tg.set_defaults(func=cmd_tags)
 
     ca = sub.add_parser("clear-cache", help="delete the index and answer caches")
     ca.set_defaults(func=cmd_cache)
