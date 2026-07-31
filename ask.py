@@ -11,7 +11,9 @@ from rag.answers import answer_key, get_answer, put_answer
 from rag.cache import clear_caches, load_cached, save_cache
 from rag.chat import ChatSession
 from rag.chunkcache import chunks_for
+from rag.filters import filter_by_tags, filter_since, parse_since
 from rag.config import load_config, resolve
+from rag.loader import note_paths
 from rag.citations import invalid_citations
 from rag.retrievers import DEFAULT_RETRIEVER, RETRIEVERS, build_retriever
 from rag.llm import DEFAULT_MODEL, LLMError, complete, have_api_key, stream_complete
@@ -45,7 +47,7 @@ def build_index(folders, retriever: str = DEFAULT_RETRIEVER):
 
 def cmd_search(args):
     index = build_index(args.notes, args.retriever)
-    results = timed_search(index, args.query, args.k)
+    results = search_filtered(index, args, args.query)
     if args.json:
         print(json.dumps(results_as_dicts(results), indent=2))
         return
@@ -61,6 +63,22 @@ def timed_search(index, query, k):
     log.info("search: %d hits in %.1f ms", len(results),
              (time.perf_counter() - start) * 1000)
     return results
+
+
+def search_filtered(index, args, query):
+    """Search, then apply --tag / --since. Oversamples so the filters still
+    leave about k results."""
+    tags = getattr(args, "tag", None) or []
+    since = getattr(args, "since", None)
+    if not tags and since is None:
+        return timed_search(index, query, args.k)
+    results = timed_search(index, query, max(args.k * 10, 50))
+    results = filter_by_tags(results, tags)
+    if since is not None:
+        mtimes = {key: os.path.getmtime(path)
+                  for key, path in note_paths(args.notes).items()}
+        results = filter_since(results, since, mtimes)
+    return results[:args.k]
 
 
 def print_passages(results):
@@ -141,7 +159,7 @@ def print_sources(results):
 
 def cmd_ask(args):
     index = build_index(args.notes, args.retriever)
-    results = timed_search(index, args.question, args.k)
+    results = search_filtered(index, args, args.question)
     if not results:
         if args.json:
             print(json.dumps({"question": args.question, "answer": None, "sources": []}))
@@ -235,6 +253,13 @@ def positive_int(text: str) -> int:
     return value
 
 
+def since_arg(text: str) -> float:
+    try:
+        return parse_since(text)
+    except ValueError as e:
+        raise argparse.ArgumentTypeError(str(e)) from None
+
+
 def main() -> None:
     settings = resolve(load_config())
     parser = argparse.ArgumentParser(description="Ask questions about your notes.")
@@ -248,6 +273,10 @@ def main() -> None:
                         help="extra stopwords, one per line")
     parser.add_argument("--json", action="store_true",
                         help="machine-readable output (search and ask)")
+    parser.add_argument("--tag", action="append", metavar="TAG",
+                        help="only notes with this frontmatter tag (repeatable)")
+    parser.add_argument("--since", metavar="WHEN", type=since_arg,
+                        help="only notes modified since 7d, 12h, 2w or YYYY-MM-DD")
     parser.add_argument("--version", action="version", version=f"ask-my-notes {__version__}")
     parser.add_argument("-v", "--verbose", action="store_true",
                         help="log what the tool is doing to stderr")
