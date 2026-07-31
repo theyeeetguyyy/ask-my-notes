@@ -45,6 +45,24 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(json.loads(out)[0]["source"], "pasta.md")
 
+    def test_tag_filter(self):
+        with open("notes/tagged.md", "w", encoding="utf-8") as f:
+            f.write("---\ntags: [kitchen]\n---\n# Soup\n\nBoil water for the soup.")
+        _, out, _ = run("--tag", "kitchen", "--json", "search", "boil water")
+        sources = [r["source"] for r in json.loads(out)]
+        self.assertEqual(sources, ["tagged.md"])
+
+    def test_since_filter_drops_old_notes(self):
+        old = os.path.getmtime("notes/pasta.md") - 10 * 86400
+        os.utime("notes/pasta.md", (old, old))
+        _, out, _ = run("--since", "2d", "--json", "search", "pasta water commit")
+        sources = {r["source"] for r in json.loads(out)}
+        self.assertNotIn("pasta.md", sources)
+
+    def test_bad_since(self):
+        code, _, err = run("--since", "yesterday-ish", "search", "x")
+        self.assertNotEqual(code, 0)
+
     def test_search_no_match(self):
         _, out, _ = run("search", "zzzzqqqq")
         self.assertIn("no matches", out)
