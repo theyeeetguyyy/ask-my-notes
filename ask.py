@@ -14,6 +14,7 @@ from rag.chunkcache import chunks_for
 from rag.filters import filter_by_tags, filter_since, parse_since
 from rag.config import load_config, resolve
 from rag.loader import note_paths
+from rag.mmr import mmr_rerank
 from rag.citations import invalid_citations
 from rag.retrievers import DEFAULT_RETRIEVER, RETRIEVERS, build_retriever
 from rag.llm import DEFAULT_MODEL, LLMError, complete, have_api_key, stream_complete
@@ -66,18 +67,22 @@ def timed_search(index, query, k):
 
 
 def search_filtered(index, args, query):
-    """Search, then apply --tag / --since. Oversamples so the filters still
-    leave about k results."""
+    """Search, then apply --tag / --since / --diverse. Oversamples so the
+    filters still leave about k results."""
     tags = getattr(args, "tag", None) or []
     since = getattr(args, "since", None)
-    if not tags and since is None:
+    diverse = getattr(args, "diverse", False)
+    if not tags and since is None and not diverse:
         return timed_search(index, query, args.k)
-    results = timed_search(index, query, max(args.k * 10, 50))
+    pool = max(args.k * 10, 50) if (tags or since is not None) else args.k * 3
+    results = timed_search(index, query, pool)
     results = filter_by_tags(results, tags)
     if since is not None:
         mtimes = {key: os.path.getmtime(path)
                   for key, path in note_paths(args.notes).items()}
         results = filter_since(results, since, mtimes)
+    if diverse:
+        return mmr_rerank(results, args.k, args.mmr_lambda)
     return results[:args.k]
 
 
@@ -289,6 +294,10 @@ def main() -> None:
                         help="only notes with this frontmatter tag (repeatable)")
     parser.add_argument("--since", metavar="WHEN", type=since_arg,
                         help="only notes modified since 7d, 12h, 2w or YYYY-MM-DD")
+    parser.add_argument("--diverse", action="store_true",
+                        help="rerank with MMR so near-duplicate passages are skipped")
+    parser.add_argument("--mmr-lambda", type=float, default=0.7, metavar="L",
+                        help="relevance vs variety for --diverse, 0..1 (default 0.7)")
     parser.add_argument("--version", action="version", version=f"ask-my-notes {__version__}")
     parser.add_argument("-v", "--verbose", action="store_true",
                         help="log what the tool is doing to stderr")
