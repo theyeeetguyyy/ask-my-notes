@@ -270,6 +270,16 @@ def positive_int(text: str) -> int:
     return value
 
 
+def unit_float(text: str) -> float:
+    try:
+        value = float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a number") from None
+    if not 0 <= value <= 1:
+        raise argparse.ArgumentTypeError("must be between 0 and 1")
+    return value
+
+
 def since_arg(text: str) -> float:
     try:
         return parse_since(text)
@@ -296,7 +306,7 @@ def main() -> None:
                         help="only notes modified since 7d, 12h, 2w or YYYY-MM-DD")
     parser.add_argument("--diverse", action="store_true",
                         help="rerank with MMR so near-duplicate passages are skipped")
-    parser.add_argument("--mmr-lambda", type=float, default=0.7, metavar="L",
+    parser.add_argument("--mmr-lambda", type=unit_float, default=0.7, metavar="L",
                         help="relevance vs variety for --diverse, 0..1 (default 0.7)")
     parser.add_argument("--version", action="version", version=f"ask-my-notes {__version__}")
     parser.add_argument("-v", "--verbose", action="store_true",
