@@ -71,6 +71,15 @@ class CliTests(unittest.TestCase):
         _, out, _ = run("--json", "tags")
         self.assertEqual(json.loads(out), {"kitchen": 1, "quick": 1})
 
+    def test_diverse_still_returns_results(self):
+        code, out, _ = run("--diverse", "--json", "search", "pasta water commit")
+        self.assertEqual(code, 0)
+        self.assertGreaterEqual(len(json.loads(out)), 1)
+
+    def test_bad_mmr_lambda(self):
+        code, _, _ = run("--diverse", "--mmr-lambda", "3", "search", "x")
+        self.assertNotEqual(code, 0)
+
     def test_search_no_match(self):
         _, out, _ = run("search", "zzzzqqqq")
         self.assertIn("no matches", out)
